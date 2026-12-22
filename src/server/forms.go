@@ -1,6 +1,6 @@
 package server
 
-import "github.com/nkanaev/yarr/src/storage/model"
+import "github.com/sangtd05/yarrss/src/storage/model"
 
 type ItemUpdateForm struct {
 	Status *model.ItemStatus `json:"status,omitempty"`

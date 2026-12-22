@@ -36,52 +36,52 @@ assets:
 	go generate ./src/assets
 
 host: assets
-	go build $(GO_FLAGS) -o out/yarr ./cmd/yarr
+	go build $(GO_FLAGS) -o out/yarrss ./cmd/yarrss
 
 darwin_amd64: assets
 	# cross-compilation not supported: CC="zig cc -target x86_64-macos-none"
-	GOOS=darwin GOARCH=arm64 go build $(GO_FLAGS) -o out/$@/yarr ./cmd/yarr
+	GOOS=darwin GOARCH=arm64 go build $(GO_FLAGS) -o out/$@/yarrss ./cmd/yarrss
 
 darwin_arm64: assets
 	# cross-compilation not supported: CC="zig cc -target aarch64-macos-none"
-	GOOS=darwin GOARCH=arm64 go build $(GO_FLAGS) -o out/$@/yarr ./cmd/yarr
+	GOOS=darwin GOARCH=arm64 go build $(GO_FLAGS) -o out/$@/yarrss ./cmd/yarrss
 
 linux_amd64: assets
 	CC="zig cc -target x86_64-linux-musl -O2 -g0" CGO_CFLAGS="-D_LARGEFILE64_SOURCE" GOOS=linux GOARCH=amd64 \
-	go build $(GO_FLAGS) -o out/$@/yarr ./cmd/yarr
+	go build $(GO_FLAGS) -o out/$@/yarrss ./cmd/yarrss
 
 linux_arm64: assets
 	CC="zig cc -target aarch64-linux-musl -O2 -g0" CGO_CFLAGS="-D_LARGEFILE64_SOURCE" GOOS=linux GOARCH=arm64 \
-	go build $(GO_FLAGS) -o out/$@/yarr ./cmd/yarr
+	go build $(GO_FLAGS) -o out/$@/yarrss ./cmd/yarrss
 
 linux_armv7: assets
 	CC="zig cc -target arm-linux-musleabihf -O2 -g0" CGO_CFLAGS="-D_LARGEFILE64_SOURCE" GOOS=linux GOARCH=arm GOARM=7 \
-	go build $(GO_FLAGS) -o out/$@/yarr ./cmd/yarr
+	go build $(GO_FLAGS) -o out/$@/yarrss ./cmd/yarrss
 
 windows_amd64: assets
-	CC="zig cc -target x86_64-windows-gnu" GOOS=windows GOARCH=amd64 go build $(GO_FLAGS) -o out/$@/yarr.exe ./cmd/yarr
+	CC="zig cc -target x86_64-windows-gnu" GOOS=windows GOARCH=amd64 go build $(GO_FLAGS) -o out/$@/yarrss.exe ./cmd/yarrss
 
 windows_arm64: assets
-	CC="zig cc -target aarch64-windows-gnu" GOOS=windows GOARCH=arm64 go build $(GO_FLAGS) -o out/$@/yarr.exe ./cmd/yarr
+	CC="zig cc -target aarch64-windows-gnu" GOOS=windows GOARCH=arm64 go build $(GO_FLAGS) -o out/$@/yarrss.exe ./cmd/yarrss
 
 darwin_arm64_gui: assets etc/icon.icns
-	GOOS=darwin GOARCH=arm64 go build $(GO_FLAGS_GUI) -o out/$@/yarr ./cmd/yarr
-	./etc/macos_package.sh $(VERSION) etc/icon.icns out/$@/yarr out/$@
+	GOOS=darwin GOARCH=arm64 go build $(GO_FLAGS_GUI) -o out/$@/yarrss ./cmd/yarrss
+	./etc/macos_package.sh $(VERSION) etc/icon.icns out/$@/yarrss out/$@
 
 darwin_amd64_gui: assets etc/icon.icns
-	GOOS=darwin GOARCH=amd64 go build $(GO_FLAGS_GUI) -o out/$@/yarr ./cmd/yarr
-	./etc/macos_package.sh $(VERSION) etc/icon.icns out/$@/yarr out/$@
+	GOOS=darwin GOARCH=amd64 go build $(GO_FLAGS_GUI) -o out/$@/yarrss ./cmd/yarrss
+	./etc/macos_package.sh $(VERSION) etc/icon.icns out/$@/yarrss out/$@
 
 windows_amd64_gui: assets src/platform/versioninfo.rc
-	GOOS=windows GOARCH=amd64 go build $(GO_FLAGS_GUI_WIN) -o out/$@/yarr.exe ./cmd/yarr
+	GOOS=windows GOARCH=amd64 go build $(GO_FLAGS_GUI_WIN) -o out/$@/yarrss.exe ./cmd/yarrss
 
 windows_arm64_gui: assets src/platform/versioninfo.rc
-	GOOS=windows GOARCH=arm64 go build $(GO_FLAGS_GUI_WIN) -o out/$@/yarr.exe ./cmd/yarr
+	GOOS=windows GOARCH=arm64 go build $(GO_FLAGS_GUI_WIN) -o out/$@/yarrss.exe ./cmd/yarrss
 
-YARR_DB ?= local.db
+YARRSS_DB ?= local.db
 
 serve:
-	go run $(GO_FLAGS_DEBUG) ./cmd/yarr -db "$(YARR_DB)" -addr 127.0.0.1:7071
+	go run $(GO_FLAGS_DEBUG) ./cmd/yarrss -db "$(YARRSS_DB)" -addr 127.0.0.1:7071
 
 check:
 	npx --yes -p typescript@7.1.2 tsc --noEmit

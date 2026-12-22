@@ -6,11 +6,11 @@ import (
 	"strings"
 
 	"github.com/mattn/go-sqlite3"
-	"github.com/nkanaev/yarr/src/content/htmlutil"
+	"github.com/sangtd05/yarrss/src/content/htmlutil"
 )
 
 func init() {
-	sql.Register("sqlite3_yarr", &sqlite3.SQLiteDriver{
+	sql.Register("sqlite3_yarrss", &sqlite3.SQLiteDriver{
 		ConnectHook: func(conn *sqlite3.SQLiteConn) error {
 			return conn.RegisterFunc("strip_html", htmlutil.ExtractText, true)
 		},
@@ -28,7 +28,7 @@ func New(path string) (*SQLiteStorage, error) {
 		path = path + "?" + params
 	}
 
-	db, err := sql.Open("sqlite3_yarr", path)
+	db, err := sql.Open("sqlite3_yarrss", path)
 	if err != nil {
 		return nil, err
 	}

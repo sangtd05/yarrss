@@ -88,10 +88,10 @@ func TestPasswordFromAuthfile(t *testing.T) {
 
 func TestRedactDB(t *testing.T) {
 	for raw, want := range map[string]string{
-		"/data/yarr.db": "/data/yarr.db",
-		"postgres://user:secret@db:5432/yarr?sslmode=disable": "postgres://user:xxxxx@db:5432/yarr?sslmode=disable",
-		"postgresql://user@db/yarr":                           "postgresql://user@db/yarr",
-		"mysql://user:secret@db:3306/yarr":                    "mysql://user:xxxxx@db:3306/yarr",
+		"/data/yarrss.db": "/data/yarrss.db",
+		"postgres://user:secret@db:5432/yarrss?sslmode=disable": "postgres://user:xxxxx@db:5432/yarrss?sslmode=disable",
+		"postgresql://user@db/yarrss":                           "postgresql://user@db/yarrss",
+		"mysql://user:secret@db:3306/yarrss":                    "mysql://user:xxxxx@db:3306/yarrss",
 	} {
 		if got := redactDB(raw); got != want {
 			t.Errorf("redactDB(%q) = %q, want %q", raw, got, want)

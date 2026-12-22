@@ -3,7 +3,7 @@ on: workflow_call
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: sangtd05/yarr
+  IMAGE_NAME: sangtd05/yarrss
 
 jobs:
   build-and-push-image:

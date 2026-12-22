@@ -10,9 +10,9 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/nkanaev/yarr/src/content/scraper"
-	"github.com/nkanaev/yarr/src/parser"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/sangtd05/yarrss/src/content/scraper"
+	"github.com/sangtd05/yarrss/src/parser"
+	"github.com/sangtd05/yarrss/src/storage/model"
 	"golang.org/x/net/html/charset"
 )
 

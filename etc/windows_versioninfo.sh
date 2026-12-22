@@ -69,10 +69,10 @@ BEGIN
       VALUE "CompanyName", "Old MacDonald's Farm"
       VALUE "FileDescription", "Yet another RSS reader"
       VALUE "FileVersion", "$version"
-      VALUE "InternalName", "yarr"
+      VALUE "InternalName", "yarrss"
       VALUE "LegalCopyright", "nkanaev"
-      VALUE "OriginalFilename", "yarr.exe"
-      VALUE "ProductName", "yarr"
+      VALUE "OriginalFilename", "yarrss.exe"
+      VALUE "ProductName", "yarrss"
       VALUE "ProductVersion", "$version"
     END
   END

@@ -1,1 +1,1 @@
-docker pull nkanaev/yarr:latest
+docker pull ghcr.io/sangtd05/yarrss:latest

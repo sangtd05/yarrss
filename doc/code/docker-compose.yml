@@ -1,9 +1,9 @@
 services:
-  yarr:
-    image: nkanaev/yarr:latest
+  yarrss:
+    image: ghcr.io/sangtd05/yarrss:latest
     environment:
-      YARR_DB: postgres://dbuser:dbpass@postgres:5432/dbname?sslmode=disable
-      YARR_AUTH: username:password
+      YARRSS_DB: postgres://dbuser:dbpass@postgres:5432/dbname?sslmode=disable
+      YARRSS_AUTH: username:password
     ports:
       - "7070:7070"
     depends_on:

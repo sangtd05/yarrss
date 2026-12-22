@@ -5,10 +5,10 @@ import (
 	"errors"
 	"io"
 
-	"github.com/nkanaev/yarr/src/parser/opml"
-	"github.com/nkanaev/yarr/src/server"
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/sangtd05/yarrss/src/parser/opml"
+	"github.com/sangtd05/yarrss/src/server"
+	"github.com/sangtd05/yarrss/src/storage"
+	"github.com/sangtd05/yarrss/src/storage/model"
 )
 
 var (

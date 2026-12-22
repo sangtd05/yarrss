@@ -47,7 +47,7 @@ function api(method: string, endpoint: string, opts: ApiOptions = {}) {
   const init: RequestInit = {};
   init.method = method;
   init.headers = new Headers();
-  init.headers.set("x-requested-by", "yarr");
+  init.headers.set("x-requested-by", "yarrss");
 
   if (query !== undefined) {
     const params = new URLSearchParams();

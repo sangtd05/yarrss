@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/nkanaev/yarr/src/content/htmlutil"
+	"github.com/sangtd05/yarrss/src/content/htmlutil"
 )
 
 type atomFeed struct {

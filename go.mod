@@ -1,4 +1,4 @@
-module github.com/nkanaev/yarr
+module github.com/sangtd05/yarrss
 
 go 1.26.0
 

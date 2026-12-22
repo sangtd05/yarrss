@@ -15,7 +15,7 @@ import (
 	"time"
 
 	_ "github.com/lib/pq"
-	"github.com/nkanaev/yarr/src/storage"
+	"github.com/sangtd05/yarrss/src/storage"
 )
 
 type dbServer struct {
@@ -61,10 +61,10 @@ func containerRuntime() (string, error) {
 func startPostgresServer(image string) (*dbServer, func(), error) {
 	dbUser := "testuser"
 	dbPass := "password"
-	dbName := "yarrtest"
+	dbName := "yarrsstest"
 
 	testHash := sha256.Sum256([]byte("postgres"))
-	containerName := fmt.Sprintf("yarr-test-pg-%x-%d", testHash[:8], time.Now().UnixNano())
+	containerName := fmt.Sprintf("yarrss-test-pg-%x-%d", testHash[:8], time.Now().UnixNano())
 	runtime, err := containerRuntime()
 	if err != nil {
 		return nil, nil, err
@@ -128,11 +128,11 @@ func startPostgresServer(image string) (*dbServer, func(), error) {
 func startMysqlServer(image string) (*dbServer, func(), error) {
 	dbUser := "testuser"
 	dbPass := "password"
-	dbName := "yarrtest"
+	dbName := "yarrsstest"
 	dbRootPass := "rootpassword"
 
 	testHash := sha256.Sum256([]byte("mysql"))
-	containerName := fmt.Sprintf("yarr-test-mysql-%x-%d", testHash[:8], time.Now().UnixNano())
+	containerName := fmt.Sprintf("yarrss-test-mysql-%x-%d", testHash[:8], time.Now().UnixNano())
 	runtime, err := containerRuntime()
 	if err != nil {
 		return nil, nil, err
@@ -203,7 +203,7 @@ func stopContainer(runtime, name string) {
 
 func initServers() error {
 	serverOnce.Do(func() {
-		if pgImage := os.Getenv("YARR_POSTGRES_TEST_IMAGE"); pgImage != "" {
+		if pgImage := os.Getenv("YARRSS_POSTGRES_TEST_IMAGE"); pgImage != "" {
 			server, cleanup, err := startPostgresServer(pgImage)
 			if err != nil {
 				serverErr = err
@@ -212,7 +212,7 @@ func initServers() error {
 			pgServer = server
 			serverCleans = append(serverCleans, cleanup)
 		}
-		if mysqlImage := os.Getenv("YARR_MYSQL_TEST_IMAGE"); mysqlImage != "" {
+		if mysqlImage := os.Getenv("YARRSS_MYSQL_TEST_IMAGE"); mysqlImage != "" {
 			server, cleanup, err := startMysqlServer(mysqlImage)
 			if err != nil {
 				serverErr = err
@@ -227,7 +227,7 @@ func initServers() error {
 
 func testDatabaseName(t *testing.T) string {
 	hash := sha256.Sum256([]byte(t.Name()))
-	return fmt.Sprintf("yarr_%x", hash[:8])
+	return fmt.Sprintf("yarrss_%x", hash[:8])
 }
 
 func dbtest(t *testing.T, testcase func(t *testing.T, db storage.Storage)) {
@@ -236,7 +236,7 @@ func dbtest(t *testing.T, testcase func(t *testing.T, db storage.Storage)) {
 		t.Fatalf("failed to start database containers: %v", err)
 	}
 	if !testing.Short() && (pgServer == nil || mysqlServer == nil) {
-		t.Fatalf("YARR_POSTGRES_TEST_IMAGE and YARR_MYSQL_TEST_IMAGE must be set; use -short to skip docker tests")
+		t.Fatalf("YARRSS_POSTGRES_TEST_IMAGE and YARRSS_MYSQL_TEST_IMAGE must be set; use -short to skip docker tests")
 	}
 
 	testurls := map[string]string{

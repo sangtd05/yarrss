@@ -13,9 +13,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nkanaev/yarr/src/assets"
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/sangtd05/yarrss/src/assets"
+	"github.com/sangtd05/yarrss/src/storage"
+	"github.com/sangtd05/yarrss/src/storage/model"
 )
 
 func testServer() *Server {

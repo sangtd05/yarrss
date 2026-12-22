@@ -3,7 +3,7 @@ package mysql
 import (
 	"log"
 
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/sangtd05/yarrss/src/storage/model"
 )
 
 func (s *MySQLStorage) CreateFolder(title string) *model.Folder {

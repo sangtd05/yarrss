@@ -1,1 +1,1 @@
-yarr -addr 0.0.0.0:7070
+yarrss -addr 0.0.0.0:7070

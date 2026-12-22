@@ -1,11 +1,11 @@
 ---
-title: yarr
+title: yarrss
 description: Web-based feed aggregator for desktop and self-hosted server.
 ---
 
-*yarr* (yet another rss reader) is a web-based feed aggregator.
+*yarrss* (yet another rss reader) is a web-based feed aggregator.
 
-{{< img src="promo.png" alt="yarr promo" >}}
+{{< img src="promo.png" alt="yarrss promo" >}}
 
 ## Features
 

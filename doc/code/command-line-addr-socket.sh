@@ -1,1 +1,1 @@
-yarr -addr unix:/var/run/yarr.sock
+yarrss -addr unix:/var/run/yarrss.sock

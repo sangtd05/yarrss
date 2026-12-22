@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/sangtd05/yarrss/src/storage"
+	"github.com/sangtd05/yarrss/src/storage/model"
 )
 
 func TestUpdateFeedState_Full(t *testing.T) {

@@ -1,4 +1,4 @@
-docker run -d --name yarr \
+docker run -d --name yarrss \
   -p 7070:7070 \
-  -v yarr-data:/data \
-  nkanaev/yarr:latest
+  -v yarrss-data:/data \
+  ghcr.io/sangtd05/yarrss:latest

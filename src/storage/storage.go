@@ -3,10 +3,10 @@ package storage
 import (
 	"strings"
 
-	"github.com/nkanaev/yarr/src/storage/model"
-	"github.com/nkanaev/yarr/src/storage/mysql"
-	"github.com/nkanaev/yarr/src/storage/postgres"
-	"github.com/nkanaev/yarr/src/storage/sqlite"
+	"github.com/sangtd05/yarrss/src/storage/model"
+	"github.com/sangtd05/yarrss/src/storage/mysql"
+	"github.com/sangtd05/yarrss/src/storage/postgres"
+	"github.com/sangtd05/yarrss/src/storage/sqlite"
 )
 
 type Storage interface {

@@ -1,1 +1,1 @@
-yarr -db /path/to/data.db
+yarrss -db /path/to/data.db

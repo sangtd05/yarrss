@@ -3,7 +3,7 @@ title: Overview
 weight: 1
 ---
 
-{{< img src="promo.png" alt="yarr overview" >}}
+{{< img src="promo.png" alt="yarrss overview" >}}
 
 The main screen has three sections.
 

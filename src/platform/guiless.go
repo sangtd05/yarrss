@@ -3,7 +3,7 @@
 package platform
 
 import (
-	"github.com/nkanaev/yarr/src/server"
+	"github.com/sangtd05/yarrss/src/server"
 )
 
 func Start(s *server.Server) {

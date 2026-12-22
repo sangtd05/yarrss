@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 
 FROM alpine:latest
 RUN apk add --no-cache ca-certificates && update-ca-certificates
-COPY --from=build /src/out/yarr /usr/local/bin/yarr
-ENV YARR_ADDR=0.0.0.0:7070 YARR_DB=/data/yarr.db
+COPY --from=build /src/out/yarrss /usr/local/bin/yarrss
+ENV YARRSS_ADDR=0.0.0.0:7070 YARRSS_DB=/data/yarrss.db
 EXPOSE 7070
-ENTRYPOINT ["/usr/local/bin/yarr"]
+ENTRYPOINT ["/usr/local/bin/yarrss"]

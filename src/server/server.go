@@ -11,8 +11,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/sangtd05/yarrss/src/storage"
+	"github.com/sangtd05/yarrss/src/storage/model"
 )
 
 type FeedScheduler interface {

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nkanaev/yarr/src/server/middleware"
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/sangtd05/yarrss/src/server/middleware"
+	"github.com/sangtd05/yarrss/src/storage"
+	"github.com/sangtd05/yarrss/src/storage/model"
 )
 
 type FeverGroup struct {

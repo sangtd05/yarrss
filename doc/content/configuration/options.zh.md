@@ -8,15 +8,15 @@ weight: 3
 
 | 标志 | 环境变量 | 描述 |
 | ------------ | -------------------- | ---------------------------------------------------------------------------- |
-| `-addr` | `YARR_ADDR` | 服务器运行地址（默认 `127.0.0.1:7070`） |
-| `-base` | `YARR_BASE` | 服务 URL 的基础路径 |
-| `-auth` | `YARR_AUTH` | 格式为 `username:password` 的用户名和密码 |
-| `-auth-file` | `YARR_AUTHFILE` | 包含 `username:password` 的文件路径。优先级高于 `-auth` |
-| `-cert-file` | `YARR_CERTFILE` | TLS 证书文件路径 |
-| `-key-file` | `YARR_KEYFILE` | TLS 密钥文件路径 |
-| `-db` | `YARR_DB` | 存储数据库文件路径 |
-| `-log-file` | `YARR_LOGFILE` | 日志文件路径 |
-| `-client-timeout` | `YARR_CLIENT_TIMEOUT` | 获取订阅源和网站的整体 HTTP 超时时间（默认 `30s`） |
+| `-addr` | `YARRSS_ADDR` | 服务器运行地址（默认 `127.0.0.1:7070`） |
+| `-base` | `YARRSS_BASE` | 服务 URL 的基础路径 |
+| `-auth` | `YARRSS_AUTH` | 格式为 `username:password` 的用户名和密码 |
+| `-auth-file` | `YARRSS_AUTHFILE` | 包含 `username:password` 的文件路径。优先级高于 `-auth` |
+| `-cert-file` | `YARRSS_CERTFILE` | TLS 证书文件路径 |
+| `-key-file` | `YARRSS_KEYFILE` | TLS 密钥文件路径 |
+| `-db` | `YARRSS_DB` | 存储数据库文件路径 |
+| `-log-file` | `YARRSS_LOGFILE` | 日志文件路径 |
+| `-client-timeout` | `YARRSS_CLIENT_TIMEOUT` | 获取订阅源和网站的整体 HTTP 超时时间（默认 `30s`） |
 | `-open` | — | 在浏览器中打开服务器 |
 
 ## HTTPS

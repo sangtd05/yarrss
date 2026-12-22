@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nkanaev/yarr/src/content/htmlutil"
+	"github.com/sangtd05/yarrss/src/content/htmlutil"
 	"golang.org/x/net/html"
 )
 

@@ -4,7 +4,7 @@ description: Where the server listens — TCP addresses and Unix sockets.
 weight: 6
 ---
 
-Use the `-addr` flag (or the `YARR_ADDR` environment variable) to choose where the server listens.
+Use the `-addr` flag (or the `YARRSS_ADDR` environment variable) to choose where the server listens.
 
 By default, the server listens on `127.0.0.1:7070`, which means only the machine it runs on can reach it.
 Pass `0.0.0.0` as the host to listen on all interfaces for external access:

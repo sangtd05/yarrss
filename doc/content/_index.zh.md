@@ -1,11 +1,11 @@
 ---
-title: yarr
+title: yarrss
 description: 适用于桌面和自托管服务器的 Web Feed 聚合器。
 ---
 
-*yarr*（yet another rss reader）是一个基于 Web 的 Feed 聚合器。
+*yarrss*（yet another rss reader）是一个基于 Web 的 Feed 聚合器。
 
-{{< img src="promo.png" alt="yarr 宣传图" >}}
+{{< img src="promo.png" alt="yarrss 宣传图" >}}
 
 ## 功能特性
 

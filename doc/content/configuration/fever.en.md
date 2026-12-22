@@ -1,32 +1,32 @@
 ---
 title: Fever API
-description: Connect Fever-compatible clients to yarr.
+description: Connect Fever-compatible clients to yarrss.
 weight: 5
 ---
 
-yarr supports the Fever API at the `/fever` endpoint. This lets
-Fever-compatible third-party clients (e.g. Reeder, Unread) connect to your yarr
+yarrss supports the Fever API at the `/fever` endpoint. This lets
+Fever-compatible third-party clients (e.g. Reeder, Unread) connect to your yarrss
 instance and read your feeds.
 
 ## Enable the Fever API
 
-The Fever API requires authentication. Set a username and password on your yarr
-server with the `-auth` flag (or the `YARR_AUTH` environment variable):
+The Fever API requires authentication. Set a username and password on your yarrss
+server with the `-auth` flag (or the `YARRSS_AUTH` environment variable):
 
 {{< code "command-line-auth.sh" >}}
 
 ## Configure a Fever-compatible client
 
-1. Make sure your yarr server is reachable from the client.
-2. In the client, point it to your yarr server URL plus `/fever`.
-3. Enter the username and password you configured on the yarr server.
+1. Make sure your yarrss server is reachable from the client.
+2. In the client, point it to your yarrss server URL plus `/fever`.
+3. Enter the username and password you configured on the yarrss server.
 
 ## Notes
 
 The Fever API specification is not precise, so server and client
 implementations can have compatibility issues.
 
-The following apps have been tested with yarr:
+The following apps have been tested with yarrss:
 
 > Different apps accept different URL formats. Note whether the URL includes
 > the `http://` scheme and a trailing `/`.

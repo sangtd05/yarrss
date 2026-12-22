@@ -81,11 +81,11 @@ func TestUserAgentSetsAndOverwritesHeader(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := NewBuilder().Middleware(UserAgent("Yarr/2.0")).Build()
+	client := NewBuilder().Middleware(UserAgent("Yarrss/2.0")).Build()
 
 	get(t, client, server.URL)
-	if seen != "Yarr/2.0" {
-		t.Errorf("User-Agent = %q; want %q", seen, "Yarr/2.0")
+	if seen != "Yarrss/2.0" {
+		t.Errorf("User-Agent = %q; want %q", seen, "Yarrss/2.0")
 	}
 }
 

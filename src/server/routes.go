@@ -12,13 +12,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nkanaev/yarr/src/content/htmlutil"
-	"github.com/nkanaev/yarr/src/content/readability"
-	"github.com/nkanaev/yarr/src/content/sanitizer"
-	"github.com/nkanaev/yarr/src/content/silo"
-	"github.com/nkanaev/yarr/src/parser/opml"
-	"github.com/nkanaev/yarr/src/server/middleware"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/sangtd05/yarrss/src/content/htmlutil"
+	"github.com/sangtd05/yarrss/src/content/readability"
+	"github.com/sangtd05/yarrss/src/content/sanitizer"
+	"github.com/sangtd05/yarrss/src/content/silo"
+	"github.com/sangtd05/yarrss/src/parser/opml"
+	"github.com/sangtd05/yarrss/src/server/middleware"
+	"github.com/sangtd05/yarrss/src/storage/model"
 	"golang.org/x/net/html/charset"
 )
 
@@ -102,8 +102,8 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleManifest(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"$schema":     "https://json.schemastore.org/web-manifest-combined.json",
-		"name":        "yarr!",
-		"short_name":  "yarr",
+		"name":        "yarrss!",
+		"short_name":  "yarrss",
 		"description": "yet another rss reader",
 		"display":     "standalone",
 		"start_url":   "/" + strings.TrimPrefix(s.BasePath, "/"),

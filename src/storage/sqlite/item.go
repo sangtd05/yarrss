@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/sangtd05/yarrss/src/storage/model"
 )
 
 type MediaLinks model.MediaLinks

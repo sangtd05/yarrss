@@ -8,7 +8,7 @@
 - (fix) stretched images in article content (thanks to @z76k for the report)
 - (fix) duplicate image attachments showing in article content (thanks to @z76k for the report))
 - (fix) redact the PostgreSQL password from the startup log (thanks to @martint17r)
-- (etc) docker image sets defaults via `YARR_ADDR`/`YARR_DB` instead of `CMD`, so options can be passed without repeating them (thanks to @martint17r)
+- (etc) docker image sets defaults via `YARRSS_ADDR`/`YARRSS_DB` instead of `CMD`, so options can be passed without repeating them (thanks to @martint17r)
 
 # v2.9 (2026-09-07)
 

@@ -3,7 +3,7 @@ title: 概览
 weight: 1
 ---
 
-{{< img src="promo.png" alt="yarr 概览" >}}
+{{< img src="promo.png" alt="yarrss 概览" >}}
 
 主界面分为三个区域。
 

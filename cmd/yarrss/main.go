@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nkanaev/yarr/src/assets"
-	"github.com/nkanaev/yarr/src/client"
-	"github.com/nkanaev/yarr/src/platform"
-	"github.com/nkanaev/yarr/src/server"
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/worker"
+	"github.com/sangtd05/yarrss/src/assets"
+	"github.com/sangtd05/yarrss/src/client"
+	"github.com/sangtd05/yarrss/src/platform"
+	"github.com/sangtd05/yarrss/src/server"
+	"github.com/sangtd05/yarrss/src/storage"
+	"github.com/sangtd05/yarrss/src/worker"
 )
 
 var Version string = "0.0"
@@ -75,51 +75,51 @@ func main() {
 	flag.StringVar(
 		&addr,
 		"addr",
-		opt("YARR_ADDR", "127.0.0.1:7070"),
-		"listen `address` (host:port or unix:/path/socket)\n(env: YARR_ADDR)",
+		opt("YARRSS_ADDR", "127.0.0.1:7070"),
+		"listen `address` (host:port or unix:/path/socket)\n(env: YARRSS_ADDR)",
 	)
 	flag.StringVar(
 		&basepath,
 		"base",
-		opt("YARR_BASE", ""),
-		"`path` prefix for the service url, e.g. /news\n(env: YARR_BASE)",
+		opt("YARRSS_BASE", ""),
+		"`path` prefix for the service url, e.g. /news\n(env: YARRSS_BASE)",
 	)
 	flag.StringVar(
 		&authfile,
 		"auth-file",
-		opt("YARR_AUTHFILE", ""),
-		"`path` to a file with username:password,\ntakes precedence over -auth\n(env: YARR_AUTHFILE)",
+		opt("YARRSS_AUTHFILE", ""),
+		"`path` to a file with username:password,\ntakes precedence over -auth\n(env: YARRSS_AUTHFILE)",
 	)
 	flag.StringVar(
 		&auth,
 		"auth",
-		opt("YARR_AUTH", ""),
-		"credentials as `username:password`\n(env: YARR_AUTH)",
+		opt("YARRSS_AUTH", ""),
+		"credentials as `username:password`\n(env: YARRSS_AUTH)",
 	)
 	flag.StringVar(
 		&certfile,
 		"cert-file",
-		opt("YARR_CERTFILE", ""),
-		"`path` to the TLS certificate file, requires -key-file\n(env: YARR_CERTFILE)",
+		opt("YARRSS_CERTFILE", ""),
+		"`path` to the TLS certificate file, requires -key-file\n(env: YARRSS_CERTFILE)",
 	)
 	flag.StringVar(
 		&keyfile,
 		"key-file",
-		opt("YARR_KEYFILE", ""),
-		"`path` to the TLS private key file, requires -cert-file\n(env: YARR_KEYFILE)",
+		opt("YARRSS_KEYFILE", ""),
+		"`path` to the TLS private key file, requires -cert-file\n(env: YARRSS_KEYFILE)",
 	)
-	flag.StringVar(&db, "db", opt("YARR_DB", ""), "storage database `path`\n(env: YARR_DB)")
+	flag.StringVar(&db, "db", opt("YARRSS_DB", ""), "storage database `path`\n(env: YARRSS_DB)")
 	flag.StringVar(
 		&logfile,
 		"log-file",
-		opt("YARR_LOGFILE", ""),
-		"`path` to the log file, defaults to stdout\n(env: YARR_LOGFILE)",
+		opt("YARRSS_LOGFILE", ""),
+		"`path` to the log file, defaults to stdout\n(env: YARRSS_LOGFILE)",
 	)
 	flag.StringVar(
 		&clientTimeout,
 		"client-timeout",
-		opt("YARR_CLIENT_TIMEOUT", "30s"),
-		"overall HTTP `timeout` for feed and site fetches, e.g. 120s or 2m\n(env: YARR_CLIENT_TIMEOUT)",
+		opt("YARRSS_CLIENT_TIMEOUT", "30s"),
+		"overall HTTP `timeout` for feed and site fetches, e.g. 120s or 2m\n(env: YARRSS_CLIENT_TIMEOUT)",
 	)
 	flag.BoolVar(&ver, "version", false, "print version and exit")
 	flag.BoolVar(&open, "open", false, "open the server url in the default browser")
@@ -152,7 +152,7 @@ func main() {
 			log.Fatal("Failed to get config dir: ", err)
 		}
 
-		storagePath := filepath.Join(configPath, "yarr")
+		storagePath := filepath.Join(configPath, "yarrss")
 		if err := os.MkdirAll(storagePath, 0755); err != nil {
 			log.Fatal("Failed to create app config dir: ", err)
 		}
@@ -201,7 +201,7 @@ func main() {
 	httpClient := client.NewBuilder().
 		Timeout(httpTimeout).
 		Middleware(
-			client.UserAgent("Yarr/"+Version),
+			client.UserAgent("Yarrss/"+Version),
 			client.ConditionalRequests(worker.NewFeedStateStore(store)),
 		).
 		Build()
