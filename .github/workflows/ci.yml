@@ -10,11 +10,16 @@ jobs:
   build-docker:
     needs: test
     if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/build-docker.yml
     secrets: inherit
 
   build-releases:
     needs: test
     if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
     uses: ./.github/workflows/build-releases.yml
     secrets: inherit
