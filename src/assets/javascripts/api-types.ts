@@ -16,12 +16,14 @@ export interface Feed {
   link: string;
   feed_link: string;
   icon?: string | null;
+  position: number;
 }
 
 export interface Folder {
   id: number;
   title: string;
   is_expanded: boolean;
+  position: number;
 }
 
 export interface Item {
@@ -50,6 +52,7 @@ export interface Settings {
   layout: string;
   items_keep_size: number;
   items_keep_days: number;
+  item_view_mode: string;
 }
 
 export interface FeedStat {
@@ -100,6 +103,7 @@ export interface FeedUpdateData {
   title?: string;
   folder_id?: number | null;
   feed_link?: string;
+  position?: number;
 }
 
 export interface FolderCreateData {
@@ -109,6 +113,7 @@ export interface FolderCreateData {
 export interface FolderUpdateData {
   title?: string;
   is_expanded?: boolean;
+  position?: number;
 }
 
 export interface ItemUpdateData {
@@ -148,4 +153,5 @@ export interface SettingsUpdateData {
   layout?: string;
   items_keep_size?: number;
   items_keep_days?: number;
+  item_view_mode?: string;
 }

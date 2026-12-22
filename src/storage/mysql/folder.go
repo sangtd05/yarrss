@@ -8,13 +8,19 @@ import (
 
 func (s *MySQLStorage) CreateFolder(title string) *model.Folder {
 	expanded := true
+	var nextPosition int
+	if err := s.db.QueryRow(`select coalesce(max(position), -1) + 1 from folders`).Scan(&nextPosition); err != nil {
+		log.Print(err)
+		return nil
+	}
 	result, err := s.db.Exec(`
-		insert into folders (title, is_expanded) values (?, ?)
+		insert into folders (title, is_expanded, position) values (?, ?, ?)
 		on duplicate key update
 			id = LAST_INSERT_ID(id),
 			title = VALUES(title)`,
 		title,
 		expanded,
+		nextPosition,
 	)
 	if err != nil {
 		log.Print(err)
@@ -25,7 +31,12 @@ func (s *MySQLStorage) CreateFolder(title string) *model.Folder {
 		log.Print(err)
 		return nil
 	}
-	return &model.Folder{Id: id, Title: title, IsExpanded: expanded}
+	var position int
+	if err := s.db.QueryRow(`select position from folders where id = ?`, id).Scan(&position); err != nil {
+		log.Print(err)
+		return nil
+	}
+	return &model.Folder{Id: id, Title: title, IsExpanded: expanded, Position: position}
 }
 
 func (s *MySQLStorage) DeleteFolder(folderId int64) bool {
@@ -40,11 +51,13 @@ func (s *MySQLStorage) UpdateFolder(folderId int64, params model.UpdateFolderPar
 	_, err := s.db.Exec(`
 		update folders set
 			title       = coalesce(?, title),
-			is_expanded = coalesce(?, is_expanded)
+			is_expanded = coalesce(?, is_expanded),
+			position    = coalesce(?, position)
 		where id = ?
 	`,
 		params.Title,
 		params.IsExpanded,
+		params.Position,
 		folderId,
 	)
 	if err != nil {
@@ -57,9 +70,9 @@ func (s *MySQLStorage) UpdateFolder(folderId int64, params model.UpdateFolderPar
 func (s *MySQLStorage) ListFolders() []model.Folder {
 	result := make([]model.Folder, 0)
 	rows, err := s.db.Query(`
-		select id, title, is_expanded
+		select id, title, is_expanded, position
 		from folders
-		order by lower(title)
+		order by position, lower(title), id
 	`)
 	if err != nil {
 		log.Print(err)
@@ -69,7 +82,7 @@ func (s *MySQLStorage) ListFolders() []model.Folder {
 
 	for rows.Next() {
 		var f model.Folder
-		err = rows.Scan(&f.Id, &f.Title, &f.IsExpanded)
+		err = rows.Scan(&f.Id, &f.Title, &f.IsExpanded, &f.Position)
 		if err != nil {
 			log.Print(err)
 			return result

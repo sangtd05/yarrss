@@ -177,6 +177,7 @@ export default function ColumnItemView({
   return (
     <div
       id="col-item"
+      data-view-mode={settings.values.item_view_mode.value}
       className={classNames("d-flex flex-column w-100", {
         "vh-100": show !== "inline",
         "is-inline": show === "inline",

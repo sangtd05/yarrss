@@ -151,3 +151,39 @@ func TestDeleteFeed(t *testing.T) {
 		}
 	})
 }
+
+func TestFeedPositionOrder(t *testing.T) {
+	dbtest(t, func(t *testing.T, db storage.Storage) {
+		folder := db.CreateFolder("folder")
+		f1 := db.CreateFeed(model.CreateFeedParams{Title: "b", FeedLink: "http://b.xml", FolderID: &folder.Id})
+		f2 := db.CreateFeed(model.CreateFeedParams{Title: "a", FeedLink: "http://a.xml", FolderID: &folder.Id})
+		root := db.CreateFeed(model.CreateFeedParams{Title: "root", FeedLink: "http://root.xml"})
+		if f1.Position == f2.Position || root.Position != 2 {
+			t.Fatalf("expected append positions, got %d,%d,%d", f1.Position, f2.Position, root.Position)
+		}
+
+		pos0, pos1 := 0, 1
+		if _, err := db.UpdateFeed(f2.Id, model.UpdateFeedParams{Position: &pos0}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.UpdateFeed(f1.Id, model.UpdateFeedParams{Position: &pos1}); err != nil {
+			t.Fatal(err)
+		}
+		feeds := db.ListFeeds()
+		order := make([]string, 0, len(feeds))
+		for _, f := range feeds {
+			order = append(order, f.Title)
+		}
+		if !reflect.DeepEqual(order, []string{"a", "b", "root"}) {
+			t.Fatalf("unexpected order: %v", order)
+		}
+
+		if _, err := db.UpdateFeed(f2.Id, model.UpdateFeedParams{FolderID: model.SetNullable[int64](nil), Position: &pos1}); err != nil {
+			t.Fatal(err)
+		}
+		f := db.GetFeed(f2.Id)
+		if f.FolderId != nil || f.Position != 1 {
+			t.Fatalf("expected feed moved to root with position 1, got folder=%v position=%d", f.FolderId, f.Position)
+		}
+	})
+}

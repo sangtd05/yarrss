@@ -13,10 +13,11 @@ type FolderCreateForm struct {
 type FolderUpdateForm struct {
 	Title      *string `json:"title,omitempty"`
 	IsExpanded *bool   `json:"is_expanded,omitempty"`
+	Position   *int    `json:"position,omitempty"`
 }
 
 type FeedCreateForm struct {
-	Url           string `json:"url"`
-	Title         string `json:"title,omitempty"`
-	FolderID      *int64 `json:"folder_id,omitempty"`
+	Url      string `json:"url"`
+	Title    string `json:"title,omitempty"`
+	FolderID *int64 `json:"folder_id,omitempty"`
 }

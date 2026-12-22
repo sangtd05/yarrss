@@ -8,21 +8,28 @@ import (
 
 func (s *PostgresStorage) CreateFolder(title string) *model.Folder {
 	expanded := true
+	var nextPosition int
+	if err := s.db.QueryRow(`select coalesce(max(position), -1) + 1 from folders`).Scan(&nextPosition); err != nil {
+		log.Print(err)
+		return nil
+	}
 	row := s.db.QueryRow(`
-		insert into folders (title, is_expanded) values ($1, $2)
+		insert into folders (title, is_expanded, position) values ($1, $2, $3)
 		on conflict (title) do update set title = $1
-		returning id`,
+		returning id, position`,
 		title,
 		expanded,
+		nextPosition,
 	)
 	var id int64
-	err := row.Scan(&id)
+	var position int
+	err := row.Scan(&id, &position)
 
 	if err != nil {
 		log.Print(err)
 		return nil
 	}
-	return &model.Folder{Id: id, Title: title, IsExpanded: expanded}
+	return &model.Folder{Id: id, Title: title, IsExpanded: expanded, Position: position}
 }
 
 func (s *PostgresStorage) DeleteFolder(folderId int64) bool {
@@ -37,12 +44,14 @@ func (s *PostgresStorage) UpdateFolder(folderId int64, params model.UpdateFolder
 	_, err := s.db.Exec(`
 		update folders set
 			title       = coalesce($2, title),
-			is_expanded = coalesce($3, is_expanded)
+			is_expanded = coalesce($3, is_expanded),
+			position    = coalesce($4, position)
 		where id = $1
 	`,
 		folderId,
 		params.Title,
 		params.IsExpanded,
+		params.Position,
 	)
 	if err != nil {
 		log.Print(err)
@@ -54,9 +63,9 @@ func (s *PostgresStorage) UpdateFolder(folderId int64, params model.UpdateFolder
 func (s *PostgresStorage) ListFolders() []model.Folder {
 	result := make([]model.Folder, 0)
 	rows, err := s.db.Query(`
-		select id, title, is_expanded
+		select id, title, is_expanded, position
 		from folders
-		order by lower(title)
+		order by position, lower(title), id
 	`)
 	if err != nil {
 		log.Print(err)
@@ -66,7 +75,7 @@ func (s *PostgresStorage) ListFolders() []model.Folder {
 
 	for rows.Next() {
 		var f model.Folder
-		err = rows.Scan(&f.Id, &f.Title, &f.IsExpanded)
+		err = rows.Scan(&f.Id, &f.Title, &f.IsExpanded, &f.Position)
 		if err != nil {
 			log.Print(err)
 			return result

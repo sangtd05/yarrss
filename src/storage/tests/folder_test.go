@@ -130,3 +130,53 @@ func TestUpdateFolder(t *testing.T) {
 		})
 	})
 }
+
+func TestFolderPositionOrder(t *testing.T) {
+	dbtest(t, func(t *testing.T, db storage.Storage) {
+		b := db.CreateFolder("b")
+		a := db.CreateFolder("a")
+		c := db.CreateFolder("c")
+		if b.Position != 0 || a.Position != 1 || c.Position != 2 {
+			t.Fatalf("expected append positions 0,1,2, got %d,%d,%d", b.Position, a.Position, c.Position)
+		}
+		assertOrder := func(expected ...string) {
+			t.Helper()
+			got := db.ListFolders()
+			if len(got) != len(expected) {
+				t.Fatalf("expected %d folders, got %d", len(expected), len(got))
+			}
+			for i, want := range expected {
+				if got[i].Title != want {
+					t.Errorf("position %d: expected %q, got %q", i, want, got[i].Title)
+				}
+			}
+		}
+		assertOrder("b", "a", "c")
+
+		pos0, pos1, pos2 := 2, 1, 0
+		_, err := db.UpdateFolder(b.Id, model.UpdateFolderParams{Position: &pos0})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = db.UpdateFolder(c.Id, model.UpdateFolderParams{Position: &pos2})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = db.UpdateFolder(a.Id, model.UpdateFolderParams{Position: &pos1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		assertOrder("c", "a", "b")
+
+		expanded := false
+		_, err = db.UpdateFolder(c.Id, model.UpdateFolderParams{IsExpanded: &expanded})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range db.ListFolders() {
+			if f.Id == c.Id && f.IsExpanded {
+				t.Error("expected c to stay collapsed")
+			}
+		}
+	})
+}

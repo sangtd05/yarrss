@@ -17,6 +17,7 @@ type Feed struct {
 	Link        string `json:"link"`
 	FeedLink    string `json:"feed_link"`
 	Icon        *Icon  `json:"icon,omitempty"`
+	Position    int    `json:"position"`
 }
 
 // Icon holds a feed favicon's raw bytes and serializes to a self-describing
@@ -146,11 +147,13 @@ type Folder struct {
 	Id         int64  `json:"id"`
 	Title      string `json:"title"`
 	IsExpanded bool   `json:"is_expanded"`
+	Position   int    `json:"position"`
 }
 
 type UpdateFolderParams struct {
 	Title      *string
 	IsExpanded *bool
+	Position   *int
 }
 
 type FeedStat struct {
@@ -173,6 +176,7 @@ type Settings struct {
 	Layout          string  `json:"layout"`
 	ItemsKeepSize   int     `json:"items_keep_size"`
 	ItemsKeepDays   int     `json:"items_keep_days"`
+	ItemViewMode    string  `json:"item_view_mode"`
 }
 
 type UpdateSettingsParams struct {
@@ -189,6 +193,7 @@ type UpdateSettingsParams struct {
 	Layout          *string  `json:"layout"`
 	ItemsKeepSize   *int     `json:"items_keep_size"`
 	ItemsKeepDays   *int     `json:"items_keep_days"`
+	ItemViewMode    *string  `json:"item_view_mode"`
 }
 
 func (s Settings) Map() map[string]any {
@@ -206,6 +211,7 @@ func (s Settings) Map() map[string]any {
 		"layout":            s.Layout,
 		"items_keep_size":   s.ItemsKeepSize,
 		"items_keep_days":   s.ItemsKeepDays,
+		"item_view_mode":    s.ItemViewMode,
 	}
 }
 
@@ -224,6 +230,7 @@ func SettingsDefault() Settings {
 		Layout:          "3column",
 		ItemsKeepSize:   50,
 		ItemsKeepDays:   90,
+		ItemViewMode:    "readable",
 	}
 }
 
@@ -247,6 +254,7 @@ type UpdateFeedParams struct {
 	FeedLink *string
 	FolderID Nullable[int64]
 	Icon     Nullable[Icon]
+	Position *int
 }
 
 type Nullable[T any] struct {

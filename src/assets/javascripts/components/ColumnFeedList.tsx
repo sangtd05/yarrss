@@ -30,6 +30,23 @@ interface TreeFolderNode {
 
 type FeedTreeNode = TreeFolderNode | TreeFeedNode;
 
+type DragPayload = { type: "folder"; id: number } | { type: "feed"; id: number };
+type DropPosition = "before" | "after" | "into";
+
+const byPosition = (a: { position?: number; title: string }, b: { position?: number; title: string }) =>
+  (a.position ?? 0) - (b.position ?? 0) ||
+  a.title.localeCompare(b.title, undefined, { sensitivity: "base" });
+
+function StatCount({ count, hideZero }: { count?: number; hideZero: boolean }) {
+  if (count === undefined) return null;
+  if (hideZero && count === 0) return null;
+  return (
+    <div className="flex-shrink-0">
+      <span className="ps-2 text-end text-muted">{count}</span>
+    </div>
+  );
+}
+
 interface ColumnFeedListProps {
   settings: AppSettings;
   registry: AppRegistry;
@@ -52,6 +69,8 @@ export default function ColumnFeedList({
   const menuDropdownRef = useRef<DropdownHandle>(null);
   const refRoot = useRef<HTMLDivElement>(null);
   const refFeed = useRef<HTMLDivElement>(null);
+  const dragState = useSignal<DragPayload | null>(null);
+  const dropTarget = useSignal<{ key: string; pos: DropPosition } | null>(null);
 
   const currentFeed = useComputed(() => {
     const [type, guid] = (settings.values.feed.value || "").split(":", 2);
@@ -90,7 +109,9 @@ export default function ColumnFeedList({
   };
 
   const feedTree = useComputed((): FeedTreeNode[] => {
-    const [rootFeeds, folderFeeds] = registry.feeds.value.reduce(
+    const sortedFeeds = [...registry.feeds.value].sort(byPosition);
+    const sortedFolders = [...registry.folders.value].sort(byPosition);
+    const [rootFeeds, folderFeeds] = sortedFeeds.reduce(
       (acc, f) => (acc[f.folder_id === null ? 0 : 1].push(f), acc),
       [[] as Feed[], [] as Feed[]],
     );
@@ -101,7 +122,7 @@ export default function ColumnFeedList({
     const feedNode = (feed: Feed): TreeFeedNode => ({ type: "feed", feed });
 
     return [
-      ...registry.folders.value
+      ...sortedFolders
         .filter(folder => !mustHideFolder(folder))
         .map(folder => ({
           type: "folder" as const,
@@ -126,6 +147,254 @@ export default function ColumnFeedList({
     );
     const [err] = await to(api.folders.update(folder.id, { is_expanded }));
     if (err) showToast({ title: "fail_save_folder", description: err }, { level: "fail" });
+  };
+
+  const feedsInFolder = (folderId: number | null) =>
+    registry.feeds.value
+      .filter(f => (f.folder_id ?? null) === folderId)
+      .sort(byPosition);
+
+  const persistFolders = async (ordered: Folder[]) => {
+    const before = registry.foldersById.value;
+    const updates = ordered
+      .map((f, position) => ({ id: f.id, position }))
+      .filter(u => before[u.id] && before[u.id].position !== u.position);
+    if (updates.length === 0) return;
+
+    const positionById = new Map(updates.map(u => [u.id, u.position]));
+    registry.folders.value = registry.folders.value.map(f =>
+      positionById.has(f.id) ? { ...f, position: positionById.get(f.id)! } : f,
+    );
+    const [err] = await to(
+      Promise.all(updates.map(u => api.folders.update(u.id, { position: u.position }))),
+    );
+    if (err) {
+      showToast({ title: "fail_save_folder", description: err }, { level: "fail" });
+      registry.refresh();
+    }
+  };
+
+  const persistFeeds = async (
+    changes: Map<number, { position?: number; folder_id?: number | null }>,
+  ) => {
+    const before = registry.feedsById.value;
+    const updates: { id: number; data: { position?: number; folder_id?: number | null } }[] = [];
+    for (const [id, patch] of changes) {
+      const cur = before[id];
+      if (!cur) continue;
+      const data: { position?: number; folder_id?: number | null } = {};
+      if (patch.position !== undefined && patch.position !== cur.position) {
+        data.position = patch.position;
+      }
+      if (patch.folder_id !== undefined && (patch.folder_id ?? null) !== (cur.folder_id ?? null)) {
+        data.folder_id = patch.folder_id;
+      }
+      if (Object.keys(data).length > 0) updates.push({ id, data });
+    }
+    if (updates.length === 0) return;
+
+    registry.feeds.value = registry.feeds.value.map(f => {
+      const patch = changes.get(f.id);
+      if (!patch) return f;
+      return {
+        ...f,
+        ...(patch.position !== undefined ? { position: patch.position } : {}),
+        ...(patch.folder_id !== undefined ? { folder_id: patch.folder_id } : {}),
+      };
+    });
+    const [err] = await to(Promise.all(updates.map(u => api.feeds.update(u.id, u.data))));
+    if (err) {
+      showToast({ title: "fail_save_feed", description: err }, { level: "fail" });
+      registry.refresh();
+    }
+  };
+
+  const reorderFolder = async (dragId: number, targetId: number, position: "before" | "after") => {
+    const folders = [...registry.folders.value].sort(byPosition);
+    const dragged = folders.find(f => f.id === dragId);
+    if (!dragged) return;
+    const rest = folders.filter(f => f.id !== dragId);
+    const targetIdx = rest.findIndex(f => f.id === targetId);
+    if (targetIdx === -1) return;
+    rest.splice(position === "before" ? targetIdx : targetIdx + 1, 0, dragged);
+    await persistFolders(rest);
+  };
+
+  const reorderFeedToFeed = async (
+    dragId: number,
+    targetId: number,
+    position: "before" | "after",
+  ) => {
+    const dragged = registry.feedsById.value[dragId];
+    const target = registry.feedsById.value[targetId];
+    if (!dragged || !target || dragged.id === target.id) return;
+
+    const sourceFolder = dragged.folder_id ?? null;
+    const targetFolder = target.folder_id ?? null;
+    const changes = new Map<number, { position?: number; folder_id?: number | null }>();
+
+    if (sourceFolder === targetFolder) {
+      const list = feedsInFolder(targetFolder).filter(f => f.id !== dragId);
+      const idx = list.findIndex(f => f.id === targetId);
+      if (idx === -1) return;
+      list.splice(position === "before" ? idx : idx + 1, 0, dragged);
+      list.forEach((f, i) => changes.set(f.id, { position: i }));
+    } else {
+      const source = feedsInFolder(sourceFolder).filter(f => f.id !== dragId);
+      source.forEach((f, i) => {
+        const patch = changes.get(f.id) ?? {};
+        patch.position = i;
+        changes.set(f.id, patch);
+      });
+      const targetList = feedsInFolder(targetFolder);
+      const idx = targetList.findIndex(f => f.id === targetId);
+      if (idx === -1) return;
+      const moved = { ...dragged, folder_id: targetFolder };
+      targetList.splice(position === "before" ? idx : idx + 1, 0, moved);
+      targetList.forEach((f, i) => {
+        const patch = changes.get(f.id) ?? {};
+        patch.position = i;
+        if (f.id === moved.id) patch.folder_id = targetFolder;
+        changes.set(f.id, patch);
+      });
+    }
+
+    await persistFeeds(changes);
+  };
+
+  const moveFeedToFolder = async (dragId: number, folderId: number | null) => {
+    const dragged = registry.feedsById.value[dragId];
+    if (!dragged) return;
+
+    const sourceFolder = dragged.folder_id ?? null;
+    const changes = new Map<number, { position?: number; folder_id?: number | null }>();
+    if (sourceFolder !== folderId) {
+      feedsInFolder(sourceFolder)
+        .filter(f => f.id !== dragId)
+        .forEach((f, i) => changes.set(f.id, { position: i }));
+    }
+
+    const target = feedsInFolder(folderId).filter(f => f.id !== dragId);
+    const moved = { ...dragged, folder_id: folderId };
+    target.push(moved);
+    target.forEach((f, i) => {
+      const patch = changes.get(f.id) ?? {};
+      patch.position = i;
+      if (f.id === moved.id && sourceFolder !== folderId) patch.folder_id = folderId;
+      changes.set(f.id, patch);
+    });
+
+    await persistFeeds(changes);
+  };
+
+  const resetDrag = () => {
+    dragState.value = null;
+    dropTarget.value = null;
+  };
+
+  const dropPositionFor = (e: DragEvent): "before" | "after" => {
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    return e.clientY < rect.top + rect.height / 2 ? "before" : "after";
+  };
+
+  const dropClass = (key: string) => {
+    const target = dropTarget.value;
+    return target?.key === key ? `is-drop-${target.pos}` : "";
+  };
+
+  const draggingClass = (type: "folder" | "feed", id: number) => {
+    const drag = dragState.value;
+    return drag?.type === type && drag.id === id ? "is-dragging" : "";
+  };
+
+  const onFolderDragStart = (e: DragEvent, folder: Folder) => {
+    dragState.value = { type: "folder", id: folder.id };
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", `folder:${folder.id}`);
+    }
+  };
+
+  const onFeedDragStart = (e: DragEvent, feed: Feed) => {
+    dragState.value = { type: "feed", id: feed.id };
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", `feed:${feed.id}`);
+    }
+  };
+
+  const onFolderDragOver = (e: DragEvent, folder: Folder) => {
+    const drag = dragState.value;
+    if (!drag) return;
+    if (drag.type === "folder") {
+      if (drag.id === folder.id) {
+        dropTarget.value = null;
+        return;
+      }
+      e.preventDefault();
+      dropTarget.value = { key: `folder:${folder.id}`, pos: dropPositionFor(e) };
+    } else {
+      e.preventDefault();
+      dropTarget.value = { key: `folder:${folder.id}`, pos: "into" };
+    }
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+  };
+
+  const onFolderDrop = async (e: DragEvent, folder: Folder) => {
+    e.preventDefault();
+    const drag = dragState.value;
+    const target = dropTarget.value;
+    const pos = target?.key === `folder:${folder.id}` ? target.pos : "after";
+    resetDrag();
+    if (!drag) return;
+    if (drag.type === "folder") {
+      if (drag.id !== folder.id && (pos === "before" || pos === "after")) {
+        await reorderFolder(drag.id, folder.id, pos);
+      }
+    } else {
+      await moveFeedToFolder(drag.id, folder.id);
+    }
+  };
+
+  const onFeedDragOver = (e: DragEvent, feed: Feed) => {
+    const drag = dragState.value;
+    if (!drag || drag.type !== "feed") return;
+    if (drag.id === feed.id) {
+      dropTarget.value = null;
+      return;
+    }
+    e.preventDefault();
+    dropTarget.value = { key: `feed:${feed.id}`, pos: dropPositionFor(e) };
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+  };
+
+  const onFeedDrop = async (e: DragEvent, feed: Feed) => {
+    e.preventDefault();
+    const drag = dragState.value;
+    const target = dropTarget.value;
+    const pos =
+      target?.key === `feed:${feed.id}` && (target.pos === "before" || target.pos === "after")
+        ? target.pos
+        : "after";
+    resetDrag();
+    if (!drag || drag.type !== "feed" || drag.id === feed.id) return;
+    await reorderFeedToFeed(drag.id, feed.id, pos);
+  };
+
+  const onRootDragOver = (e: DragEvent) => {
+    const drag = dragState.value;
+    if (!drag || drag.type !== "feed") return;
+    e.preventDefault();
+    dropTarget.value = { key: "root", pos: "into" };
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+  };
+
+  const onRootDrop = async (e: DragEvent) => {
+    e.preventDefault();
+    const drag = dragState.value;
+    resetDrag();
+    if (!drag || drag.type !== "feed") return;
+    await moveFeedToFolder(drag.id, null);
   };
 
   // Selecting a feed reveals it inside its folder
@@ -239,7 +508,7 @@ export default function ColumnFeedList({
               aria-label={t("unread_feeds")}
               aria-pressed={settings.values.filter.value === "unread_all"}
               onClick={() => settings.update({ filter: "unread_all" })}>
-              <Icon name="sliders" />
+              <Icon name="inbox" />
             </button>
           </Tooltip>
           <Tooltip label={t("starred")}>
@@ -292,20 +561,21 @@ export default function ColumnFeedList({
           <div className="d-flex flex-column gap-1">
             <div
               ref={feed.value === "" ? refFeed : undefined}
-              className="c-listitem d-flex user-select-none gap-2"
+              className={`c-listitem d-flex user-select-none gap-2 ${dropClass("root")}`}
               role="radio"
               aria-checked={feed.value === ""}
-              onClick={() => settings.update({ feed: "" })}>
+              onClick={() => settings.update({ feed: "" })}
+              onDragOver={onRootDragOver}
+              onDrop={onRootDrop}>
               <div className="flex-shrink-0 d-flex">
                 <Icon name="layers" />
               </div>
               <div className="flex-grow-1 min-w-0 text-truncate">{allTitle}</div>
               {statFilter && (
-                <div className="flex-shrink-0">
-                  <span className="ps-2 text-end text-muted">
-                    {registry.stats.value.total[statFilter]}
-                  </span>
-                </div>
+                <StatCount
+                  count={registry.stats.value.total[statFilter]}
+                  hideZero={filter.value === "unread_all"}
+                />
               )}
             </div>
 
@@ -317,10 +587,15 @@ export default function ColumnFeedList({
                   <div key={folderKey}>
                     <div
                       ref={isSelected ? refFeed : undefined}
-                      className="c-listitem d-flex user-select-none gap-2"
+                      className={`c-listitem d-flex user-select-none gap-2 ${dropClass(folderKey)} ${draggingClass("folder", node.folder.id)}`}
                       role="radio"
                       aria-checked={isSelected}
-                      onClick={() => settings.update({ feed: folderKey })}>
+                      onClick={() => settings.update({ feed: folderKey })}
+                      draggable={true}
+                      onDragStart={e => onFolderDragStart(e, node.folder)}
+                      onDragEnd={resetDrag}
+                      onDragOver={e => onFolderDragOver(e, node.folder)}
+                      onDrop={e => onFolderDrop(e, node.folder)}>
                       <div className="flex-shrink-0 d-flex">
                         <div
                           onClick={e => {
@@ -333,11 +608,10 @@ export default function ColumnFeedList({
                       </div>
                       <div className="flex-grow-1 min-w-0 text-truncate">{node.folder.title}</div>
                       {statFilter && (
-                        <div className="flex-shrink-0">
-                          <span className="ps-2 text-end text-muted">
-                            {registry.stats.value.folders[node.folder.id]?.[statFilter]}
-                          </span>
-                        </div>
+                        <StatCount
+                          count={registry.stats.value.folders[node.folder.id]?.[statFilter]}
+                          hideZero={filter.value === "unread_all"}
+                        />
                       )}
                     </div>
                     {node.folder.is_expanded && node.feeds.length > 0 && (
@@ -348,10 +622,15 @@ export default function ColumnFeedList({
                             <div
                               key={feedKey}
                               ref={feed.value === feedKey ? refFeed : undefined}
-                              className="c-listitem d-flex user-select-none gap-2"
+                              className={`c-listitem d-flex user-select-none gap-2 ${dropClass(feedKey)} ${draggingClass("feed", feedNode.feed.id)}`}
                               role="radio"
                               aria-checked={feed.value === feedKey}
-                              onClick={() => settings.update({ feed: feedKey })}>
+                              onClick={() => settings.update({ feed: feedKey })}
+                              draggable={true}
+                              onDragStart={e => onFeedDragStart(e, feedNode.feed)}
+                              onDragEnd={resetDrag}
+                              onDragOver={e => onFeedDragOver(e, feedNode.feed)}
+                              onDrop={e => onFeedDrop(e, feedNode.feed)}>
                               <div className="flex-shrink-0 d-flex align-items-center">
                                 {!feedNode.feed.icon ? (
                                   <Icon className="flex-shrink-0" name="rss" />
@@ -369,9 +648,10 @@ export default function ColumnFeedList({
                               </div>
                               <div className="flex-shrink-0 d-flex">
                                 {statFilter && (
-                                  <span className="ps-2 text-end text-muted">
-                                    {registry.stats.value.feeds[feedNode.feed.id]?.[statFilter]}
-                                  </span>
+                                  <StatCount
+                                    count={registry.stats.value.feeds[feedNode.feed.id]?.[statFilter]}
+                                    hideZero={filter.value === "unread_all"}
+                                  />
                                 )}
                                 {!filter.value && registry.feedErrors.value[feedNode.feed.id] && (
                                   <Tooltip label={registry.feedErrors.value[feedNode.feed.id]}>
@@ -393,10 +673,15 @@ export default function ColumnFeedList({
                 <div
                   key={feedKey}
                   ref={feed.value === feedKey ? refFeed : undefined}
-                  className="c-listitem d-flex user-select-none gap-2"
+                  className={`c-listitem d-flex user-select-none gap-2 ${dropClass(feedKey)} ${draggingClass("feed", node.feed.id)}`}
                   role="radio"
                   aria-checked={feed.value === feedKey}
-                  onClick={() => settings.update({ feed: feedKey })}>
+                  onClick={() => settings.update({ feed: feedKey })}
+                  draggable={true}
+                  onDragStart={e => onFeedDragStart(e, node.feed)}
+                  onDragEnd={resetDrag}
+                  onDragOver={e => onFeedDragOver(e, node.feed)}
+                  onDrop={e => onFeedDrop(e, node.feed)}>
                   <div className="flex-shrink-0 d-flex">
                     {!node.feed.icon ? (
                       <Icon className="flex-shrink-0" name="rss" />
@@ -412,9 +697,10 @@ export default function ColumnFeedList({
                   <div className="flex-grow-1 min-w-0 text-truncate">{node.feed.title}</div>
                   <div className="flex-shrink-0 d-flex">
                     {statFilter && (
-                      <span className="ps-2 text-end text-muted">
-                        {registry.stats.value.feeds[node.feed.id]?.[statFilter]}
-                      </span>
+                      <StatCount
+                        count={registry.stats.value.feeds[node.feed.id]?.[statFilter]}
+                        hideZero={filter.value === "unread_all"}
+                      />
                     )}
                     {!filter.value && registry.feedErrors.value[node.feed.id] && (
                       <Tooltip label={registry.feedErrors.value[node.feed.id]}>

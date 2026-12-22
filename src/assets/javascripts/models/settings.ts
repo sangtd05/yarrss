@@ -6,9 +6,10 @@ import { debounce } from "../utils";
 import api from "../api";
 
 export type Filter = "" | "starred" | "unread" | "unread_all";
-export type Theme = "system" | "light" | "sepia" | "night";
+export type Theme = "system" | "light" | "sepia" | "night" | "calino";
 export type ThemeFont = "" | "serif" | "monospace";
 export type Layout = "3column" | "2column";
+export type ItemViewMode = "readable" | "full";
 
 export const SettingsModel = createModel(
   (initial: Partial<Settings> = {}, onError?: (err: Error, key: TranslationKey) => void) => {
@@ -26,6 +27,7 @@ export const SettingsModel = createModel(
       layout: signal<Layout>((initial.layout as Layout) || '3column'),
       items_keep_size: signal<number>(initial.items_keep_size || 50),
       items_keep_days: signal<number>(initial.items_keep_days || 90),
+      item_view_mode: signal<ItemViewMode>((initial.item_view_mode as ItemViewMode) || "readable"),
     } satisfies Record<keyof SettingsUpdateData, Signal<unknown>>;
 
     const save = (data: SettingsUpdateData) => {

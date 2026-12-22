@@ -167,6 +167,7 @@ func (s *Server) handleFolder(w http.ResponseWriter, r *http.Request) {
 		s.db(r).UpdateFolder(id, model.UpdateFolderParams{
 			Title:      body.Title,
 			IsExpanded: body.IsExpanded,
+			Position:   body.Position,
 		})
 		w.WriteHeader(http.StatusOK)
 	case http.MethodDelete:
@@ -284,6 +285,12 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 			if reflect.TypeOf(link).Kind() == reflect.String {
 				l := link.(string)
 				params.FeedLink = &l
+			}
+		}
+		if pos, ok := body["position"]; ok && pos != nil {
+			if reflect.TypeOf(pos).Kind() == reflect.Float64 {
+				position := int(pos.(float64))
+				params.Position = &position
 			}
 		}
 		s.db(r).UpdateFeed(id, params)

@@ -15,6 +15,10 @@
   margin: 0 auto;
 }
 
+#col-item[data-view-mode="full"] .content-wrapper {
+  max-width: none;
+}
+
 .content {
   overflow-wrap: break-word;
   line-height: 1.65;

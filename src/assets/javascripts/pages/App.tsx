@@ -18,6 +18,7 @@ import { events } from "../pubsub";
 
 const THEME_COLORS: Record<string, string> = {
   night: "#0e0e0e",
+  calino: "#1f1e1d",
   sepia: "#f4f0e5",
   light: "#fff",
 };

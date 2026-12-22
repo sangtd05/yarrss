@@ -23,6 +23,7 @@ var migrations = []func(*sql.Tx) error{
 	m13_consolidate_feed_states,
 	m14_upgrade_fts5,
 	m15_update_item_update_trigger,
+	m16_add_sort_position,
 }
 
 var maxVersion = int64(len(migrations))
@@ -430,5 +431,26 @@ func m15_update_item_update_trigger(tx *sql.Tx) error {
 		  insert into search(rowid, title, content) values (new.id, new.title, strip_html(new.content));
 		end;
 	`)
+	return err
+}
+
+func m16_add_sort_position(tx *sql.Tx) error {
+	sql := `
+		alter table folders add column position integer not null default 0;
+		alter table feeds add column position integer not null default 0;
+
+		with ranked as (
+			select id, row_number() over (order by lower(title), id) - 1 as rn
+			from folders
+		)
+		update folders set position = (select rn from ranked where ranked.id = folders.id);
+
+		with ranked as (
+			select id, row_number() over (order by coalesce(folder_id, 0), lower(title), id) - 1 as rn
+			from feeds
+		)
+		update feeds set position = (select rn from ranked where ranked.id = feeds.id);
+	`
+	_, err := tx.Exec(sql)
 	return err
 }

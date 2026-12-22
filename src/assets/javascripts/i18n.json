@@ -918,5 +918,35 @@
     "pt": "Não lidos em todos os feeds",
     "zh": "所有订阅的未读",
     "ru": "Непрочитанные во всех лентах"
+  },
+  "column3_view": {
+    "en": "Column 3 view",
+    "de": "Spalte-3-Ansicht",
+    "fr": "Vue colonne 3",
+    "es": "Vista de columna 3",
+    "ja": "3列目の表示",
+    "pt": "Visualização da coluna 3",
+    "zh": "第三栏视图",
+    "ru": "Вид третьей колонки"
+  },
+  "view_readable": {
+    "en": "Readable",
+    "de": "Lesbar",
+    "fr": "Lisible",
+    "es": "Legible",
+    "ja": "読みやすい幅",
+    "pt": "Legível",
+    "zh": "易读宽度",
+    "ru": "Для чтения"
+  },
+  "view_full": {
+    "en": "Full width",
+    "de": "Volle Breite",
+    "fr": "Pleine largeur",
+    "es": "Ancho completo",
+    "ja": "全幅",
+    "pt": "Largura total",
+    "zh": "全宽",
+    "ru": "Во всю ширину"
   }
 }

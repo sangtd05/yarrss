@@ -12,9 +12,14 @@ func (s *MySQLStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 	if title == "" {
 		title = params.FeedLink
 	}
+	var nextPosition int
+	if err := s.db.QueryRow(`select coalesce(max(position), -1) + 1 from feeds`).Scan(&nextPosition); err != nil {
+		log.Print(err)
+		return nil
+	}
 	result, err := s.db.Exec(`
-		insert into feeds (title, description, link, feed_link, folder_id)
-		values (?, ?, ?, ?, ?)
+		insert into feeds (title, description, link, feed_link, folder_id, position)
+		values (?, ?, ?, ?, ?, ?)
 		on duplicate key update
 			id = LAST_INSERT_ID(id),
 			folder_id = VALUES(folder_id)`,
@@ -23,6 +28,7 @@ func (s *MySQLStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 		params.Link,
 		params.FeedLink,
 		params.FolderID,
+		nextPosition,
 	)
 	if err != nil {
 		log.Print(err)
@@ -33,6 +39,11 @@ func (s *MySQLStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 		log.Print(err)
 		return nil
 	}
+	var position int
+	if err := s.db.QueryRow(`select position from feeds where id = ?`, id).Scan(&position); err != nil {
+		log.Print(err)
+		return nil
+	}
 	return &model.Feed{
 		Id:          id,
 		Title:       title,
@@ -40,6 +51,7 @@ func (s *MySQLStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 		Link:        params.Link,
 		FeedLink:    params.FeedLink,
 		FolderId:    params.FolderID,
+		Position:    position,
 	}
 }
 
@@ -63,7 +75,8 @@ func (s *MySQLStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) (
 			title     = coalesce(?, title),
 			feed_link = coalesce(?, feed_link),
 			folder_id = case when ? then ? else folder_id end,
-			icon      = case when ? then ? else icon end
+			icon      = case when ? then ? else icon end,
+			position  = coalesce(?, position)
 		where id = ?
 	`,
 		params.Title,
@@ -72,6 +85,7 @@ func (s *MySQLStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) (
 		params.FolderID.Value,
 		params.Icon.Set,
 		params.Icon.Value,
+		params.Position,
 		feedId,
 	)
 	if err != nil {
@@ -84,9 +98,9 @@ func (s *MySQLStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) (
 func (s *MySQLStorage) ListFeeds() []model.Feed {
 	result := make([]model.Feed, 0)
 	rows, err := s.db.Query(`
-		select id, folder_id, title, description, link, feed_link, icon
+		select id, folder_id, title, description, link, feed_link, icon, position
 		from feeds
-		order by lower(title)
+		order by position, lower(title), id
 	`)
 	if err != nil {
 		log.Print(err)
@@ -104,6 +118,7 @@ func (s *MySQLStorage) ListFeeds() []model.Feed {
 			&f.Link,
 			&f.FeedLink,
 			&f.Icon,
+			&f.Position,
 		)
 		if err != nil {
 			log.Print(err)
@@ -119,11 +134,11 @@ func (s *MySQLStorage) GetFeed(id int64) *model.Feed {
 	err := s.db.QueryRow(`
 		select
 			id, folder_id, title, link, feed_link,
-			icon
+			icon, position
 		from feeds where id = ?
 	`, id).Scan(
 		&f.Id, &f.FolderId, &f.Title, &f.Link, &f.FeedLink,
-		&f.Icon,
+		&f.Icon, &f.Position,
 	)
 	if err != nil {
 		if err != sql.ErrNoRows {

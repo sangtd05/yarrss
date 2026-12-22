@@ -8,6 +8,7 @@ import (
 
 var migrations = []func(*sql.DB) error{
 	m01_initial,
+	m02_add_sort_position,
 }
 
 var maxVersion = int64(len(migrations))
@@ -111,6 +112,64 @@ func m01_initial(db *sql.DB) error {
 
 	for _, stmt := range statements {
 		if _, err := db.Exec(stmt); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func m02_add_sort_position(db *sql.DB) error {
+	for _, stmt := range []string{
+		`alter table folders add column position int not null default 0`,
+		`alter table feeds add column position int not null default 0`,
+	} {
+		if _, err := db.Exec(stmt); err != nil {
+			return err
+		}
+	}
+
+	rows, err := db.Query(`select id from folders order by lower(title), id`)
+	if err != nil {
+		return err
+	}
+	var folderIds []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return err
+		}
+		folderIds = append(folderIds, id)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for i, id := range folderIds {
+		if _, err := db.Exec(`update folders set position = ? where id = ?`, i, id); err != nil {
+			return err
+		}
+	}
+
+	rows, err = db.Query(`select id from feeds order by coalesce(folder_id, 0), lower(title), id`)
+	if err != nil {
+		return err
+	}
+	var feedIds []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return err
+		}
+		feedIds = append(feedIds, id)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for i, id := range feedIds {
+		if _, err := db.Exec(`update feeds set position = ? where id = ?`, i, id); err != nil {
 			return err
 		}
 	}

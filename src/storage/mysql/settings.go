@@ -48,6 +48,8 @@ func (s *MySQLStorage) GetSettings() model.Settings {
 			json.Unmarshal(val, &result.ItemsKeepSize)
 		case "items_keep_days":
 			json.Unmarshal(val, &result.ItemsKeepDays)
+		case "item_view_mode":
+			json.Unmarshal(val, &result.ItemViewMode)
 		}
 	}
 	return result
@@ -112,6 +114,9 @@ func (s *MySQLStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
 	}
 	if params.ItemsKeepDays != nil {
 		errs = append(errs, update("items_keep_days", *params.ItemsKeepDays))
+	}
+	if params.ItemViewMode != nil {
+		errs = append(errs, update("item_view_mode", *params.ItemViewMode))
 	}
 
 	for _, err := range errs {

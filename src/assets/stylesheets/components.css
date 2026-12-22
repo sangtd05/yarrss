@@ -209,6 +209,27 @@
     color: var(--v-active-fg);
     background-color: var(--v-active-bg);
   }
+
+  &[draggable="true"] {
+    cursor: grab;
+  }
+
+  &.is-dragging {
+    opacity: 0.5;
+  }
+
+  &.is-drop-before {
+    box-shadow: inset 0 2px 0 0 var(--v-active-bg);
+  }
+
+  &.is-drop-after {
+    box-shadow: inset 0 -2px 0 0 var(--v-active-bg);
+  }
+
+  &.is-drop-into {
+    outline: 2px dashed var(--v-active-bg);
+    outline-offset: -2px;
+  }
 }
 
 .c-listwrap {
@@ -360,6 +381,9 @@
   }
   &.theme-night {
     background-color: var(--v-night-bg) !important;
+  }
+  &.theme-calino {
+    background-color: #1f1e1d !important;
   }
   &.theme-system {
     background-image: linear-gradient(135deg, #fff 0, #fff 35%, #0e0e0e 65%, #0e0e0e 100%);

@@ -86,6 +86,26 @@
   }
 }
 
+[data-theme="calino"] {
+  &:root {
+    color-scheme: dark;
+
+    --v-shadow-color: hsl(0 0% 0% / 0.5);
+
+    --v-border-color: #3d3d3a;
+    --v-focus-color: #1a8fe3;
+
+    --v-bg: #1f1e1d;
+    --v-fg: #d1cfc5;
+
+    --v-active-bg: #1a8fe3;
+    --v-active-fg: var(--v-bg);
+
+    --v-hover-bg: #262624;
+    --v-hover-fg: var(--v-fg);
+  }
+}
+
 /* TODO: system vars are a copy of light/night.  */
 
 @media (prefers-color-scheme: light) {

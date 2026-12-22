@@ -8,6 +8,7 @@ import (
 
 var migrations = []func(*sql.Tx) error{
 	m01_initial,
+	m02_add_sort_position,
 }
 
 var maxVersion = int64(len(migrations))
@@ -115,6 +116,30 @@ func m01_initial(tx *sql.Tx) error {
 			http_lmod      text not null default '',
 			http_etag      text not null default ''
 		);
+	`)
+	return err
+}
+
+func m02_add_sort_position(tx *sql.Tx) error {
+	_, err := tx.Exec(`
+		alter table folders add column if not exists position integer not null default 0;
+		alter table feeds add column if not exists position integer not null default 0;
+
+		update folders f
+		set position = r.rn
+		from (
+			select id, row_number() over (order by lower(title), id) - 1 as rn
+			from folders
+		) r
+		where f.id = r.id;
+
+		update feeds f
+		set position = r.rn
+		from (
+			select id, row_number() over (order by coalesce(folder_id, 0), lower(title), id) - 1 as rn
+			from feeds
+		) r
+		where f.id = r.id;
 	`)
 	return err
 }

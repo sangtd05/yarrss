@@ -4,9 +4,9 @@ import type { Lang, TranslationKey } from "../i18n";
 import Dropdown from "./Dropdown";
 import Icon, { IconName } from "./Icon";
 import Tooltip from "./Tooltip";
-import type { AppSettings, Layout, Theme } from "../models/settings";
+import type { AppSettings, ItemViewMode, Layout, Theme } from "../models/settings";
 
-const THEMES: Theme[] = ["light", "sepia", "night", "system"];
+const THEMES: Theme[] = ["light", "sepia", "night", "calino", "system"];
 
 const LANGUAGES: { code: Lang; name: string }[] = [
   { code: "en", name: "English" },
@@ -22,6 +22,11 @@ const LANGUAGES: { code: Lang; name: string }[] = [
 const LAYOUTS: { code: Layout; name: TranslationKey; icon: IconName }[] = [
   { code: "3column", name: "layout_3column", icon: "col3" },
   { code: "2column", name: "layout_2column", icon: "col2" },
+];
+
+const ITEM_VIEW_MODES: { code: ItemViewMode; name: TranslationKey }[] = [
+  { code: "readable", name: "view_readable" },
+  { code: "full", name: "view_full" },
 ];
 
 function RetentionInput({
@@ -89,7 +94,7 @@ export default function DropdownApp({
       </div>
       <div className="row text-center m-0">
         {THEMES.map(th => (
-          <Tooltip key={th} label={th} className="col-3 px-0">
+          <Tooltip key={th} label={th} className="col px-0">
             <button
               type="button"
               className={`c-button-link theme-swatch w-100 px-0 rounded-0 theme-${th}`}
@@ -120,6 +125,26 @@ export default function DropdownApp({
                 settings.update({ layout: layout.code });
               }}
             ><Icon className="me-1" name={layout.icon} /></button>
+          </Tooltip>
+        ))}
+      </div>
+      <div className="c-dropdown-divider" />
+      <div className="c-dropdown-header" role="heading" aria-level={2}>
+        {t("column3_view")}
+      </div>
+      <div className="d-flex">
+        {ITEM_VIEW_MODES.map(mode => (
+          <Tooltip key={mode.code} label={t(mode.name)} className="col px-0 flex-fill">
+            <button
+              type="button"
+              className="c-dropdown-item w-100 text-center"
+              aria-pressed={settings.values.item_view_mode.value === mode.code}
+              onClick={e => {
+                e.stopPropagation();
+                settings.update({ item_view_mode: mode.code });
+              }}>
+              {t(mode.name)}
+            </button>
           </Tooltip>
         ))}
       </div>
