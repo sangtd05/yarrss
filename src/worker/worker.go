@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/sangtd05/yarrss/src/schedule"
 	"github.com/sangtd05/yarrss/src/storage"
 	"github.com/sangtd05/yarrss/src/storage/model"
 )
@@ -14,12 +15,13 @@ import (
 const NUM_WORKERS = 4
 
 type Worker struct {
-	db      storage.Storage
-	client  *http.Client
-	pending atomic.Int32
-	refresh *time.Ticker
-	reflock sync.Mutex
-	stopper chan bool
+	db         storage.Storage
+	client     *http.Client
+	pending    atomic.Int32
+	refreshMin atomic.Int64
+	refresh    *time.Ticker
+	reflock    sync.Mutex
+	stopper    chan bool
 }
 
 func NewWorker(db storage.Storage, client *http.Client) *Worker {
@@ -59,26 +61,89 @@ func (w *Worker) SetRefreshRate(minute int64) {
 		w.stopper = nil
 	}
 
+	w.refreshMin.Store(minute)
 	if minute == 0 {
 		return
 	}
 
 	w.stopper = make(chan bool)
-	w.refresh = time.NewTicker(time.Minute * time.Duration(minute))
+	w.refresh = time.NewTicker(time.Minute)
 
 	go func(fire <-chan time.Time, stop <-chan bool, m int64) {
-		log.Printf("auto-refresh %dm: starting", m)
+		log.Printf("auto-refresh min %dm max 24h: starting", m)
 		for {
 			select {
 			case <-fire:
-				log.Printf("auto-refresh %dm: firing", m)
-				w.RefreshFeeds()
+				w.RefreshDueFeeds()
 			case <-stop:
-				log.Printf("auto-refresh %dm: stopping", m)
+				log.Printf("auto-refresh min %dm: stopping", m)
 				return
 			}
 		}
 	}(w.refresh.C, w.stopper, minute)
+}
+
+func (w *Worker) RefreshFeed(feedID int64) {
+	feed := w.db.GetFeed(feedID)
+	if feed == nil {
+		log.Printf("Feed %d not found", feedID)
+		return
+	}
+	log.Printf("Refreshing feed %s", feed.Title)
+	w.pending.Add(1)
+	go w.refresher([]model.Feed{*feed})
+}
+
+func (w *Worker) RefreshDueFeeds() {
+	minMinutes := w.refreshMin.Load()
+	if minMinutes <= 0 {
+		return
+	}
+
+	w.reflock.Lock()
+	defer w.reflock.Unlock()
+
+	if w.pending.Load() > 0 {
+		log.Print("Refreshing already in progress")
+		return
+	}
+
+	now := time.Now().UTC()
+	due := w.dueFeeds(now, minMinutes)
+	if len(due) == 0 {
+		return
+	}
+
+	log.Printf("Refreshing %d due feeds", len(due))
+	w.pending.Store(int32(len(due)))
+	go w.refresher(due)
+}
+
+func (w *Worker) dueFeeds(now time.Time, minMinutes int64) []model.Feed {
+	feeds := w.db.ListFeeds()
+	if len(feeds) == 0 {
+		return nil
+	}
+	states, err := w.db.ListFeedStates()
+	if err != nil {
+		log.Print(err)
+	}
+	lastRefreshed := make(map[int64]time.Time, len(states))
+	for _, state := range states {
+		lastRefreshed[state.FeedID] = state.LastRefreshed
+	}
+	counts := w.db.WeeklyItemCounts(now.Add(-schedule.Week))
+	minInterval := time.Duration(minMinutes) * time.Minute
+
+	due := make([]model.Feed, 0, len(feeds))
+	for _, feed := range feeds {
+		interval := schedule.Interval(counts[feed.Id], minInterval)
+		last := lastRefreshed[feed.Id]
+		if last.IsZero() || last.Year() < 2000 || !now.Before(last.Add(interval)) {
+			due = append(due, feed)
+		}
+	}
+	return due
 }
 
 func (w *Worker) RefreshFeeds() {
@@ -137,6 +202,8 @@ func (w *Worker) worker(srcqueue <-chan model.Feed, dstqueue chan<- []model.Item
 			errMsg := err.Error()
 			w.db.UpdateFeedState(feed.Id, model.UpdateFeedStateParams{LastError: &errMsg})
 		}
+		refreshedAt := time.Now().UTC()
+		w.db.UpdateFeedState(feed.Id, model.UpdateFeedStateParams{LastRefreshed: &refreshedAt})
 		if len(items) > 0 && feed.Icon == nil {
 			w.FindFeedFavicon(feed)
 		}

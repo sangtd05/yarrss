@@ -334,3 +334,23 @@ func (s *SQLiteStorage) DeleteOldItems() {
 		}
 	}
 }
+
+func (s *SQLiteStorage) WeeklyItemCounts(since time.Time) map[int64]int {
+	result := make(map[int64]int)
+	rows, err := s.db.Query(`select feed_id, count(*) from items where date >= :since group by feed_id`, sql.Named("since", since.UTC()))
+	if err != nil {
+		log.Print(err)
+		return result
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var feedID int64
+		var count int
+		if err := rows.Scan(&feedID, &count); err != nil {
+			log.Print(err)
+			return result
+		}
+		result[feedID] = count
+	}
+	return result
+}

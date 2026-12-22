@@ -94,6 +94,21 @@ export interface CrawlResponse {
   content: string;
 }
 
+export interface RefreshPlanFeed {
+  feed_id: number;
+  title: string;
+  weekly_items: number;
+  interval_seconds: number;
+  last_refreshed: number;
+  next_refresh: number;
+}
+
+export interface RefreshPlanResponse {
+  refresh_rate: number;
+  auto_refresh: boolean;
+  feeds: RefreshPlanFeed[];
+}
+
 export interface FeedCreateData {
   url: string;
   title: string;

@@ -82,6 +82,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/folders/{id}", secure(s.handleFolder))
 	mux.HandleFunc("/api/feeds", secure(s.handleFeedList))
 	mux.HandleFunc("/api/feeds/refresh", secure(s.handleFeedRefresh))
+	mux.HandleFunc("/api/feeds/{id}/refresh", secure(s.handleFeedRefreshOne))
+	mux.HandleFunc("/api/feeds/refresh_plan", secure(s.handleFeedRefreshPlan))
 	mux.HandleFunc("/api/feeds/errors", secure(s.handleFeedErrors))
 	mux.HandleFunc("/api/feeds/{id}", secure(s.handleFeed))
 	mux.HandleFunc("/api/items", secure(s.handleItemList))
@@ -212,6 +214,22 @@ func (s *Server) handleFeedRefresh(w http.ResponseWriter, r *http.Request) {
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
+}
+
+func (s *Server) handleFeedRefreshOne(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	if s.Scheduler != nil {
+		s.Scheduler.RefreshFeed(id)
+	}
+	w.WriteHeader(http.StatusOK)
 }
 
 func (s *Server) handleFeedErrors(w http.ResponseWriter, r *http.Request) {

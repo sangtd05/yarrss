@@ -12,6 +12,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/sangtd05/yarrss/src/assets"
 	"github.com/sangtd05/yarrss/src/storage"
@@ -352,5 +353,45 @@ func TestPageCrawlRejectsInternalRedirect(t *testing.T) {
 	recorder := crawlPage(t, server, "http://example.com/article", "")
 	if recorder.Code != http.StatusBadGateway {
 		t.Fatalf("expected 502, got %d", recorder.Code)
+	}
+}
+
+func TestFeedRefreshPlan(t *testing.T) {
+	server := testServer()
+	db := server.Storage.(*localStorage).storage
+	db.UpdateSettings(model.UpdateSettingsParams{RefreshRate: new(int64(60))})
+	feed := db.CreateFeed(model.CreateFeedParams{Title: "Plan Feed", FeedLink: "http://plan.example/feed"})
+	now := time.Now().UTC()
+	db.CreateItems([]model.Item{
+		{GUID: "a", FeedId: feed.Id, Title: "a", Date: now.Add(-2 * time.Hour)},
+	})
+
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequest("GET", "/api/feeds/refresh_plan", nil)
+	server.Handler().ServeHTTP(recorder, request)
+	if recorder.Result().StatusCode != http.StatusOK {
+		t.Fatalf("expected 200, got %d", recorder.Result().StatusCode)
+	}
+	var body struct {
+		RefreshRate int64 `json:"refresh_rate"`
+		AutoRefresh bool  `json:"auto_refresh"`
+		Feeds       []struct {
+			FeedID          int64  `json:"feed_id"`
+			WeeklyItems     int    `json:"weekly_items"`
+			IntervalSeconds int64  `json:"interval_seconds"`
+			Title           string `json:"title"`
+		} `json:"feeds"`
+	}
+	if err := json.NewDecoder(recorder.Result().Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if body.RefreshRate != 60 || !body.AutoRefresh {
+		t.Errorf("unexpected plan meta: %+v", body)
+	}
+	if len(body.Feeds) != 1 || body.Feeds[0].Title != "Plan Feed" || body.Feeds[0].WeeklyItems != 1 {
+		t.Fatalf("unexpected feeds: %+v", body.Feeds)
+	}
+	if body.Feeds[0].IntervalSeconds != 24*60*60 {
+		t.Errorf("expected 24h interval for 1 weekly item, got %d", body.Feeds[0].IntervalSeconds)
 	}
 }

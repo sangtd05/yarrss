@@ -1018,5 +1018,45 @@
     "pt": "Salvar",
     "zh": "保存",
     "ru": "Сохранить"
+  },
+  "refresh_feed": {
+    "en": "Refresh feed",
+    "de": "Feed aktualisieren",
+    "fr": "Actualiser le flux",
+    "es": "Actualizar fuente",
+    "ja": "フィードを更新",
+    "pt": "Atualizar feed",
+    "zh": "刷新订阅",
+    "ru": "Обновить ленту"
+  },
+  "refresh_schedule": {
+    "en": "Refresh schedule",
+    "de": "Aktualisierungsplan",
+    "fr": "Plan d’actualisation",
+    "es": "Programación de actualización",
+    "ja": "更新スケジュール",
+    "pt": "Agenda de atualização",
+    "zh": "刷新计划",
+    "ru": "Расписание обновления"
+  },
+  "refresh_schedule_hint": {
+    "en": "Each feed refreshes between { $min } and 24h based on how often it publishes.",
+    "de": "Jeder Feed wird zwischen { $min } und 24h aktualisiert, je nach Veröffentlichungsfrequenz.",
+    "fr": "Chaque flux est actualisé entre { $min } et 24h selon sa fréquence de publication.",
+    "es": "Cada fuente se actualiza entre { $min } y 24h según su frecuencia de publicación.",
+    "ja": "各フィードは投稿頻度に応じて { $min } から24時間の間で更新されます。",
+    "pt": "Cada feed é atualizado entre { $min } e 24h conforme a frequência de publicação.",
+    "zh": "每个订阅会根据发布频率在 { $min } 到 24 小时之间刷新。",
+    "ru": "Каждая лента обновляется от { $min } до 24 ч в зависимости от частоты публикаций."
+  },
+  "auto_refresh_off": {
+    "en": "Auto refresh is off.",
+    "de": "Automatische Aktualisierung ist aus.",
+    "fr": "L’actualisation automatique est désactivée.",
+    "es": "La actualización automática está desactivada.",
+    "ja": "自動更新はオフです。",
+    "pt": "A atualização automática está desativada.",
+    "zh": "自动刷新已关闭。",
+    "ru": "Автообновление отключено."
   }
 }

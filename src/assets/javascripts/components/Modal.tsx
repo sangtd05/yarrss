@@ -4,10 +4,11 @@ import type { ComponentChildren } from "preact";
 interface ModalProps {
   open: boolean;
   onHide: () => void;
+  className?: string;
   children: ComponentChildren;
 }
 
-export default function Modal({ open, onHide, children }: ModalProps) {
+export default function Modal({ open, onHide, className = "", children }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function Modal({ open, onHide, children }: ModalProps) {
   };
 
   return (
-    <dialog className="c-dialog" ref={dialogRef} onClose={onHide} onClick={onBackdropClick}>
+    <dialog className={`c-dialog ${className}`.trim()} ref={dialogRef} onClose={onHide} onClick={onBackdropClick}>
       {children}
     </dialog>
   );

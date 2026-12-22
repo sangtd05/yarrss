@@ -225,6 +225,12 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
   ]);
 
   // Feed & folder actions
+  const refreshFeed = async (feed: Feed) => {
+    const [err] = await to(api.feeds.refreshOne(feed.id));
+    if (err) showToast({ title: "fail_refresh", description: err }, { level: "fail" });
+    else registry.refreshStats();
+  };
+
   const renameFeed = async (feed: Feed) => {
     const title = prompt(t("prompt_new_title"), feed.title);
     if (!title) return;
@@ -386,6 +392,7 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
             folders={registry.folders.value}
             onRename={renameFeed}
             onChangeIcon={feed => setIconFeed(feed)}
+            onRefreshFeed={refreshFeed}
             onUpdateLink={updateFeedLink}
             onMove={moveFeed}
             onMoveToNewFolder={moveFeedToNewFolder}

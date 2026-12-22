@@ -26,8 +26,8 @@ func (w *Worker) AddFeed(ctx context.Context, store storage.Storage, link server
 		choices := make([]server.FeedLink, len(result.Sources))
 		for i, source := range result.Sources {
 			choices[i] = server.FeedLink{
-				URL:           source.URL,
-				Title:         source.Title,
+				URL:   source.URL,
+				Title: source.Title,
 			}
 		}
 		return server.AddFeedResult{Choices: choices}, nil

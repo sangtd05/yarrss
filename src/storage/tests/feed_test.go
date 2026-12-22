@@ -2,6 +2,7 @@ package tests
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/sangtd05/yarrss/src/storage"
@@ -184,6 +185,48 @@ func TestFeedPositionOrder(t *testing.T) {
 		f := db.GetFeed(f2.Id)
 		if f.FolderId != nil || f.Position != 1 {
 			t.Fatalf("expected feed moved to root with position 1, got folder=%v position=%d", f.FolderId, f.Position)
+		}
+	})
+}
+
+func TestFeedIconPersistence(t *testing.T) {
+	dbtest(t, func(t *testing.T, db storage.Storage) {
+		feedID := db.CreateFeed(model.CreateFeedParams{Title: "icon", FeedLink: "http://icon.xml"}).Id
+		f := db.GetFeed(feedID)
+		iconBytes := []byte{0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d}
+		icon := model.Icon(iconBytes)
+		if ok, err := db.UpdateFeed(f.Id, model.UpdateFeedParams{Icon: model.SetNullable(&icon)}); !ok || err != nil {
+			t.Fatalf("UpdateFeed failed: %v", err)
+		}
+		got := db.GetFeed(f.Id)
+		if got == nil || got.Icon == nil || !reflect.DeepEqual([]byte(*got.Icon), iconBytes) {
+			t.Fatalf("GetFeed icon mismatch: %v", got)
+		}
+		if uri := got.Icon.DataURI(); !strings.HasPrefix(uri, "data:image/png;base64,") {
+			t.Errorf("GetFeed unexpected data URI: %s", uri)
+		}
+		feeds := db.ListFeeds()
+		if len(feeds) != 1 || feeds[0].Icon == nil || !reflect.DeepEqual([]byte(*feeds[0].Icon), iconBytes) {
+			t.Fatalf("ListFeeds icon mismatch: %#v", feeds)
+		}
+		if uri := feeds[0].Icon.DataURI(); !strings.HasPrefix(uri, "data:image/png;base64,") {
+			t.Errorf("ListFeeds unexpected data URI: %s", uri)
+		}
+		other := db.CreateFeed(model.CreateFeedParams{Title: "other", FeedLink: "http://other.xml"})
+		otherIcon := model.Icon([]byte{0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46})
+		if ok, err := db.UpdateFeed(other.Id, model.UpdateFeedParams{Icon: model.SetNullable(&otherIcon)}); !ok || err != nil {
+			t.Fatalf("UpdateFeed other failed: %v", err)
+		}
+		for _, f := range db.ListFeeds() {
+			if f.Id == feedID && (f.Icon == nil || !reflect.DeepEqual([]byte(*f.Icon), iconBytes)) {
+				t.Fatalf("ListFeeds multi-row corrupted icon: %v", f.Icon)
+			}
+		}
+		if ok, err := db.UpdateFeed(f.Id, model.UpdateFeedParams{Icon: model.SetNullable[model.Icon](nil)}); !ok || err != nil {
+			t.Fatalf("clear icon failed: %v", err)
+		}
+		if got := db.GetFeed(f.Id); got == nil || got.Icon != nil {
+			t.Errorf("expected nil icon after clear, got %#v", got)
 		}
 	})
 }

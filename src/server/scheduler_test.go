@@ -18,6 +18,7 @@ type fakeScheduler struct {
 
 func (f *fakeScheduler) FeedsPending() int32 { return f.pending }
 func (f *fakeScheduler) RefreshFeeds()       { f.refreshes++ }
+func (f *fakeScheduler) RefreshFeed(int64)   { f.refreshes++ }
 func (f *fakeScheduler) SetRefreshRate(min int64) {
 	f.rates = append(f.rates, min)
 }
@@ -110,5 +111,20 @@ func TestSchedulerDisabled(t *testing.T) {
 	}
 	if running := body["running"].(float64); running != 0 {
 		t.Errorf("expected running 0, got %v", running)
+	}
+}
+
+func TestSchedulerRefreshFeed(t *testing.T) {
+	sched := &fakeScheduler{}
+	handler := newTestServer(t, sched)
+
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequest("POST", "/api/feeds/42/refresh", nil)
+	handler.ServeHTTP(recorder, request)
+	if recorder.Result().StatusCode != http.StatusOK {
+		t.Fatalf("expected 200, got %d", recorder.Result().StatusCode)
+	}
+	if sched.refreshes != 1 {
+		t.Errorf("expected 1 refresh, got %d", sched.refreshes)
 	}
 }

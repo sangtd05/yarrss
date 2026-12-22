@@ -48,7 +48,7 @@ func (i *Icon) Scan(src any) error {
 	if !ok {
 		return fmt.Errorf("Icon.Scan: unsupported source type %T", src)
 	}
-	*i = b
+	*i = append(Icon(nil), b...)
 	return nil
 }
 

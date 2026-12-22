@@ -270,6 +270,13 @@
   width: 100%;
 }
 
+.c-dialog.c-settings-dialog {
+  max-width: 56rem;
+  width: calc(100vw - 1.5rem);
+  max-height: 90vh;
+  overflow: auto;
+}
+
 .c-dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.9);
 }

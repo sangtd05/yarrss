@@ -2,6 +2,7 @@ package storage
 
 import (
 	"strings"
+	"time"
 
 	"github.com/sangtd05/yarrss/src/storage/model"
 	"github.com/sangtd05/yarrss/src/storage/mysql"
@@ -33,6 +34,7 @@ type Storage interface {
 	UpdateFolder(folderId int64, params model.UpdateFolderParams) (bool, error)
 	UpdateItem(id int64, params model.UpdateItemParams) bool
 	UpdateSettings(params model.UpdateSettingsParams) bool
+	WeeklyItemCounts(since time.Time) map[int64]int
 }
 
 func New(path string) (Storage, error) {

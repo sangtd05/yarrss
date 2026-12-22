@@ -7,6 +7,7 @@ import type {
   ItemListResponse,
   FeedCreateResponse,
   CrawlResponse,
+  RefreshPlanResponse,
   FeedCreateData,
   FeedUpdateData,
   FolderCreateData,
@@ -98,6 +99,12 @@ export default {
     },
     refresh(): Promise<Response> {
       return api("post", "./api/feeds/refresh");
+    },
+    refreshOne(id: number): Promise<Response> {
+      return api("post", `./api/feeds/${id}/refresh`);
+    },
+    refreshPlan(): Promise<RefreshPlanResponse> {
+      return api("get", "./api/feeds/refresh_plan").then(json<RefreshPlanResponse>);
     },
     list_errors(): Promise<Record<number, string>> {
       return api("get", "./api/feeds/errors").then(json<Record<number, string>>);
