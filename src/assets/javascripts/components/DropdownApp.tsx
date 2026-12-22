@@ -53,7 +53,7 @@ function RetentionInput({
       className="c-input text-end"
       style={{ width: "80px" }}
       value={text}
-      onChange={e => setText((e.target as HTMLInputElement).value)}
+      onInput={e => setText((e.target as HTMLInputElement).value)}
       onBlur={commit}
       onKeyDown={e => {
         e.stopPropagation();

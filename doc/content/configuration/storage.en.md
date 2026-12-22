@@ -1,11 +1,11 @@
 ---
 title: Storage
-description: How to store your data with SQLite or PostgreSQL.
+description: How to store your data with SQLite, PostgreSQL or MySQL.
 weight: 4
 ---
 
-yarr stores all data in a database. You can choose between SQLite and
-PostgreSQL by setting the `-db` flag (or the `YARR_DB` environment variable).
+yarr stores all data in a database. You can choose between SQLite, PostgreSQL
+and MySQL by setting the `-db` flag (or the `YARR_DB` environment variable).
 
 ## SQLite
 
@@ -40,3 +40,25 @@ automatically on startup.
 PostgreSQL support is backed by the `lib/pq` driver. The connection string
 supports URI parameters. For a full list of options, see the
 [lib/pq connection configuration](https://pkg.go.dev/github.com/lib/pq#Config).
+
+## MySQL
+
+MySQL is enabled when the `-db` value is a connection string that starts with
+`mysql://` or `mariadb://`.
+
+{{< code "storage-mysql.sh" >}}
+
+The database must already exist; yarr creates and updates the tables
+automatically on startup. Use credentials that can create those tables (or
+run yarr once with an account that can, before switching to a limited one).
+
+MySQL support is backed by the `go-sql-driver/mysql` driver. The connection
+string uses URL syntax:
+
+`mysql://user:password@host:port/dbname?option=value`
+
+Supported options include the usual
+[go-sql-driver parameters](https://github.com/go-sql-driver/mysql#parameters)
+such as `tls`, `timeout`, `readTimeout` and `writeTimeout`. yarr always forces
+`parseTime=true` and `loc=UTC` so timestamps stay consistent across databases.
+MySQL 8.0+ or MariaDB 10.2+ is required.

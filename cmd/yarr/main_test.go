@@ -91,6 +91,7 @@ func TestRedactDB(t *testing.T) {
 		"/data/yarr.db": "/data/yarr.db",
 		"postgres://user:secret@db:5432/yarr?sslmode=disable": "postgres://user:xxxxx@db:5432/yarr?sslmode=disable",
 		"postgresql://user@db/yarr":                           "postgresql://user@db/yarr",
+		"mysql://user:secret@db:3306/yarr":                    "mysql://user:xxxxx@db:3306/yarr",
 	} {
 		if got := redactDB(raw); got != want {
 			t.Errorf("redactDB(%q) = %q, want %q", raw, got, want)

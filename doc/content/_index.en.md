@@ -16,7 +16,7 @@ One small app that runs almost anywhere.
 - Desktop app or self-hosted server
 - Responsive web UI for desktop, tablet and mobile
 - Installable as a home-screen web app (PWA)
-- SQLite or Postgres storage
+- SQLite, PostgreSQL or MySQL storage
 
 Quiet to look at. Comfortable to use.
 

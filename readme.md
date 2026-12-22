@@ -11,7 +11,7 @@ fork only adds personal changes on top of it.
 * Single binary, no dependencies
 * Cross-platform - Windows / macOS / Linux
 * Desktop app, Self-hosted or [Hosted](https://yarrd.co/)
-* SQLite or Postgres
+* SQLite, PostgreSQL or MySQL
 
 ![screenshot](etc/promo.png)
 
