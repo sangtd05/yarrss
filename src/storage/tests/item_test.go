@@ -385,6 +385,34 @@ func TestDeleteOldItems(t *testing.T) {
 		})
 	})
 
+	t.Run("uses configured keep size and days", func(t *testing.T) {
+		dbtest(t, func(t *testing.T, db storage.Storage) {
+			synctest.Test(t, func(t *testing.T) {
+				feed := db.CreateFeed(model.CreateFeedParams{Title: "f", FeedLink: "http://f.xml"})
+				now := time.Now()
+				items := make([]model.Item, 100)
+				for i := range 100 {
+					items[i] = model.Item{GUID: strconv.Itoa(i), FeedId: feed.Id, Date: now.Add(time.Duration(i) * time.Hour * 24)}
+				}
+				db.CreateItems(items)
+
+				time.Sleep(100 * 24 * time.Hour)
+				db.CreateItems([]model.Item{items[99]})
+
+				db.UpdateSettings(model.UpdateSettingsParams{
+					ItemsKeepSize: new(10),
+					ItemsKeepDays: new(30),
+				})
+
+				db.DeleteOldItems()
+				remaining := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 1000, false, false)
+				if len(remaining) != 10 {
+					t.Errorf("expected 10 items, have %d", len(remaining))
+				}
+			})
+		})
+	})
+
 	t.Run("keeps starred", func(t *testing.T) {
 		dbtest(t, func(t *testing.T, db storage.Storage) {
 			synctest.Test(t, func(t *testing.T) {

@@ -88,7 +88,7 @@ export default function App() {
       const item = itemModel.details.value;
       if (item) itemModel.toggle(item, "unread");
     },
-    markAllRead: () => settings.values.filter.value === "unread" && itemList.markAllRead(),
+    markAllRead: () => (settings.values.filter.value === "unread" || settings.values.filter.value === "unread_all") && itemList.markAllRead(),
     toggleItemStarred: () => {
       const item = itemModel.details.value;
       if (item) itemModel.toggle(item, "starred");
@@ -101,6 +101,7 @@ export default function App() {
     showShortcuts: () => (showModal.value = "shortcuts"),
     showAll: () => settings.update({ filter: "" }),
     showUnread: () => settings.update({ filter: "unread" }),
+    showUnreadAll: () => settings.update({ filter: "unread_all" }),
     showStarred: () => settings.update({ filter: "starred" }),
     scrollForward: () => events.publish("scrollContent", +1),
     scrollBackward: () => events.publish("scrollContent", -1),

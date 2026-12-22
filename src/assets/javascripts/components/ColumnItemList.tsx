@@ -122,7 +122,8 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
     return (
       currentFeed.value?.title ||
       currentFolder.value?.title ||
-      (settings.values.filter.value === "unread"
+      (settings.values.filter.value === "unread" ||
+      settings.values.filter.value === "unread_all"
         ? t("all_unread")
         : settings.values.filter.value === "starred"
           ? t("all_starred")
@@ -364,7 +365,8 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
           />
         </div>
 
-        {settings.values.filter.value === "unread" && (
+        {(settings.values.filter.value === "unread" ||
+          settings.values.filter.value === "unread_all") && (
           <Tooltip label={t("mark_all_read")}>
             <button
               type="button"

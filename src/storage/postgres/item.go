@@ -293,13 +293,11 @@ func (s *PostgresStorage) FeedStats() []model.FeedStat {
 	return result
 }
 
-var (
-	itemsKeepSize = 50
-	itemsKeepDays = 90
-)
-
 func (s *PostgresStorage) DeleteOldItems() {
-	keepDaysLimit := fmt.Sprintf("-%d days", itemsKeepDays)
+	settings := s.GetSettings()
+	keepSize := max(settings.ItemsKeepSize, 1)
+	keepDays := max(settings.ItemsKeepDays, 1)
+	keepDaysLimit := fmt.Sprintf("-%d days", keepDays)
 	result, err := s.db.Exec(`
 		delete from items
 		where id in (
@@ -317,7 +315,7 @@ func (s *PostgresStorage) DeleteOldItems() {
 			  and last_arrived < max_la + $3::interval
 		)`,
 		model.STARRED,
-		itemsKeepSize,
+		keepSize,
 		keepDaysLimit,
 	)
 	if err != nil {

@@ -1,4 +1,10 @@
-# yarr
+# yarr (fork)
+
+This is a personal fork of **yarr** (yet another rss reader) by nkanaev.
+
+The official upstream project lives at https://github.com/nkanaev/yarr.
+All credit for yarr belongs to the upstream author and contributors; this
+fork only adds personal changes on top of it.
 
 **yarr** (yet another rss reader) is a web-based feed aggregator.
 

@@ -570,14 +570,14 @@
     "ru": "Отмена"
   },
   "kb_show_filters": {
-    "en": "show unread / starred / all feeds",
-    "de": "ungelesene / markierte / alle Feeds anzeigen",
-    "fr": "afficher les flux non lus / favoris / tous",
-    "es": "mostrar fuentes no leídas / destacadas / todas",
-    "ja": "未読/スター付き/すべてのフィードを表示",
-    "pt": "mostrar feeds não lidos / favoritos / todos",
-    "zh": "显示未读/星标/全部订阅",
-    "ru": "показать непрочитанные / избранные / все ленты"
+    "en": "show unread / starred / all / unread in all feeds",
+    "de": "ungelesene / markierte / alle Feeds / ungelesene in allen Feeds anzeigen",
+    "fr": "afficher les flux non lus / favoris / tous / non lus dans tous les flux",
+    "es": "mostrar fuentes no leídas / destacadas / todas / no leídas en todas las fuentes",
+    "ja": "未読/スター付き/すべて/全フィードの未読を表示",
+    "pt": "mostrar feeds não lidos / favoritos / todos / não lidos em todos os feeds",
+    "zh": "显示未读/星标/全部/所有订阅未读",
+    "ru": "показать непрочитанные / избранные / все ленты / непрочитанные во всех лентах"
   },
   "kb_focus_search": {
     "en": "focus the search bar",
@@ -878,5 +878,45 @@
     "pt": "Falha ao carregar legibilidade",
     "zh": "阅读模式加载失败",
     "ru": "Не удалось загрузить читаемый режим"
+  },
+  "retention": {
+    "en": "Retention",
+    "de": "Aufbewahrung",
+    "fr": "Conservation",
+    "es": "Retención",
+    "ja": "保持",
+    "pt": "Retenção",
+    "zh": "保留",
+    "ru": "Хранение"
+  },
+  "keep_items": {
+    "en": "Keep items per feed",
+    "de": "Einträge pro Feed behalten",
+    "fr": "Articles conservés par flux",
+    "es": "Elementos guardados por fuente",
+    "ja": "フィードごとの保持件数",
+    "pt": "Itens mantidos por feed",
+    "zh": "每个订阅保留文章数",
+    "ru": "Хранить статей на ленту"
+  },
+  "keep_days": {
+    "en": "Keep days",
+    "de": "Tage behalten",
+    "fr": "Jours conservés",
+    "es": "Días guardados",
+    "ja": "保持日数",
+    "pt": "Dias mantidos",
+    "zh": "保留天数",
+    "ru": "Хранить дней"
+  },
+  "unread_feeds": {
+    "en": "Unread in all feeds",
+    "de": "Ungelesene in allen Feeds",
+    "fr": "Non lus dans tous les flux",
+    "es": "No leídos en todas las fuentes",
+    "ja": "全フィードの未読",
+    "pt": "Não lidos em todos os feeds",
+    "zh": "所有订阅的未读",
+    "ru": "Непрочитанные во всех лентах"
   }
 }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "preact/hooks";
 import { useI18n } from "../i18n";
 import type { Lang, TranslationKey } from "../i18n";
 import Dropdown from "./Dropdown";
@@ -22,6 +23,45 @@ const LAYOUTS: { code: Layout; name: TranslationKey; icon: IconName }[] = [
   { code: "3column", name: "layout_3column", icon: "col3" },
   { code: "2column", name: "layout_2column", icon: "col2" },
 ];
+
+function RetentionInput({
+  value,
+  onCommit,
+}: {
+  value: number;
+  onCommit: (value: number) => void;
+}) {
+  const [text, setText] = useState(String(value));
+
+  useEffect(() => {
+    setText(String(value));
+  }, [value]);
+
+  const commit = () => {
+    const next = Number.parseInt(text, 10);
+    if (!Number.isFinite(next) || next < 1) {
+      setText(String(value));
+      return;
+    }
+    if (next !== value) onCommit(next);
+  };
+
+  return (
+    <input
+      type="number"
+      min={1}
+      className="c-input text-end"
+      style={{ width: "80px" }}
+      value={text}
+      onChange={e => setText((e.target as HTMLInputElement).value)}
+      onBlur={commit}
+      onKeyDown={e => {
+        e.stopPropagation();
+        if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+      }}
+    />
+  );
+}
 
 interface DropdownAppProps {
   settings: AppSettings;
@@ -83,6 +123,25 @@ export default function DropdownApp({
           </Tooltip>
         ))}
       </div>
+      <div className="c-dropdown-divider" />
+      <div className="c-dropdown-header" role="heading" aria-level={2}>
+        {t("retention")}
+      </div>
+      <div className="d-flex align-items-center justify-content-between gap-2 px-2 py-1">
+        <span>{t("keep_items")}</span>
+        <RetentionInput
+          value={settings.values.items_keep_size.value}
+          onCommit={value => settings.update({ items_keep_size: value })}
+        />
+      </div>
+      <div className="d-flex align-items-center justify-content-between gap-2 px-2 py-1">
+        <span>{t("keep_days")}</span>
+        <RetentionInput
+          value={settings.values.items_keep_days.value}
+          onCommit={value => settings.update({ items_keep_days: value })}
+        />
+      </div>
+
       <div className="c-dropdown-divider" />
       <button
         type="button"

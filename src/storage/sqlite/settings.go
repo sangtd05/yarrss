@@ -45,6 +45,10 @@ func (s *SQLiteStorage) GetSettings() model.Settings {
 			json.Unmarshal(val, &result.Language)
 		case "layout":
 			json.Unmarshal(val, &result.Layout)
+		case "items_keep_size":
+			json.Unmarshal(val, &result.ItemsKeepSize)
+		case "items_keep_days":
+			json.Unmarshal(val, &result.ItemsKeepDays)
 		}
 	}
 	return result
@@ -105,6 +109,12 @@ func (s *SQLiteStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
 	}
 	if params.Layout != nil {
 		errs = append(errs, update("layout", *params.Layout))
+	}
+	if params.ItemsKeepSize != nil {
+		errs = append(errs, update("items_keep_size", *params.ItemsKeepSize))
+	}
+	if params.ItemsKeepDays != nil {
+		errs = append(errs, update("items_keep_days", *params.ItemsKeepDays))
 	}
 
 	for _, err := range errs {

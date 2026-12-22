@@ -48,6 +48,8 @@ export interface Settings {
   refresh_rate: number;
   language: string;
   layout: string;
+  items_keep_size: number;
+  items_keep_days: number;
 }
 
 export interface FeedStat {
@@ -144,4 +146,6 @@ export interface SettingsUpdateData {
   refresh_rate?: number;
   language?: string;
   layout?: string;
+  items_keep_size?: number;
+  items_keep_days?: number;
 }

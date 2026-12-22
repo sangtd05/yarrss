@@ -11,7 +11,7 @@ export default function Shortcuts() {
       <div className="d-flex flex-column mt-2">
         <div className="d-flex py-1">
           <div className="w-25">
-            <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>
+            <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>
           </div>
           <div className="w-75">{t("kb_show_filters")}</div>
         </div>

@@ -47,6 +47,7 @@ export default function ColumnFeedList({
 }: ColumnFeedListProps) {
   const { t } = useI18n();
   const { feed, filter } = settings.values;
+  const statFilter = filter.value === "unread_all" ? "unread" : filter.value;
   const showNewFeed = useSignal(false);
   const menuDropdownRef = useRef<DropdownHandle>(null);
   const refRoot = useRef<HTMLDivElement>(null);
@@ -65,22 +66,28 @@ export default function ColumnFeedList({
     settings.update({ feed_list_width: Math.min(Math.max(200, w), 700) });
   };
 
-  const mustHideFolder = (folder: Folder) =>
-    Boolean(
-      settings.values.filter.value &&
+  const mustHideFolder = (folder: Folder) => {
+    const f = settings.values.filter.value;
+    return Boolean(
+      f &&
+      f !== "unread_all" &&
       currentFolder.value?.id !== folder.id &&
       currentFeed.value?.folder_id !== folder.id &&
-      !registry.stats.value.folders[folder.id]?.[settings.values.filter.value] &&
+      !registry.stats.value.folders[folder.id]?.[f] &&
       registry.feedsById.value[selectedFeedId.value ?? -1]?.folder_id !== folder.id,
     );
+  };
 
-  const mustHideFeed = (feed: Feed) =>
-    Boolean(
-      settings.values.filter.value &&
+  const mustHideFeed = (feed: Feed) => {
+    const f = settings.values.filter.value;
+    return Boolean(
+      f &&
+      f !== "unread_all" &&
       currentFeed.value?.id !== feed.id &&
-      !registry.stats.value.feeds[feed.id]?.[settings.values.filter.value] &&
+      !registry.stats.value.feeds[feed.id]?.[f] &&
       selectedFeedId.value !== feed.id,
     );
+  };
 
   const feedTree = useComputed((): FeedTreeNode[] => {
     const [rootFeeds, folderFeeds] = registry.feeds.value.reduce(
@@ -106,7 +113,7 @@ export default function ColumnFeedList({
   });
 
   const allTitle =
-    filter.value === "unread"
+    filter.value === "unread" || filter.value === "unread_all"
       ? t("all_unread")
       : filter.value === "starred"
         ? t("all_starred")
@@ -225,6 +232,16 @@ export default function ColumnFeedList({
               <Icon name="circle-full" />
             </button>
           </Tooltip>
+          <Tooltip label={t("unread_feeds")}>
+            <button
+              type="button"
+              className="c-button-pill"
+              aria-label={t("unread_feeds")}
+              aria-pressed={settings.values.filter.value === "unread_all"}
+              onClick={() => settings.update({ filter: "unread_all" })}>
+              <Icon name="sliders" />
+            </button>
+          </Tooltip>
           <Tooltip label={t("starred")}>
             <button
               type="button"
@@ -283,10 +300,10 @@ export default function ColumnFeedList({
                 <Icon name="layers" />
               </div>
               <div className="flex-grow-1 min-w-0 text-truncate">{allTitle}</div>
-              {filter.value && (
+              {statFilter && (
                 <div className="flex-shrink-0">
                   <span className="ps-2 text-end text-muted">
-                    {registry.stats.value.total[filter.value]}
+                    {registry.stats.value.total[statFilter]}
                   </span>
                 </div>
               )}
@@ -315,10 +332,10 @@ export default function ColumnFeedList({
                         </div>
                       </div>
                       <div className="flex-grow-1 min-w-0 text-truncate">{node.folder.title}</div>
-                      {filter.value && (
+                      {statFilter && (
                         <div className="flex-shrink-0">
                           <span className="ps-2 text-end text-muted">
-                            {registry.stats.value.folders[node.folder.id]?.[filter.value]}
+                            {registry.stats.value.folders[node.folder.id]?.[statFilter]}
                           </span>
                         </div>
                       )}
@@ -351,9 +368,9 @@ export default function ColumnFeedList({
                                 {feedNode.feed.title}
                               </div>
                               <div className="flex-shrink-0 d-flex">
-                                {filter.value && (
+                                {statFilter && (
                                   <span className="ps-2 text-end text-muted">
-                                    {registry.stats.value.feeds[feedNode.feed.id]?.[filter.value]}
+                                    {registry.stats.value.feeds[feedNode.feed.id]?.[statFilter]}
                                   </span>
                                 )}
                                 {!filter.value && registry.feedErrors.value[feedNode.feed.id] && (
@@ -394,9 +411,9 @@ export default function ColumnFeedList({
                   </div>
                   <div className="flex-grow-1 min-w-0 text-truncate">{node.feed.title}</div>
                   <div className="flex-shrink-0 d-flex">
-                    {filter.value && (
+                    {statFilter && (
                       <span className="ps-2 text-end text-muted">
-                        {registry.stats.value.feeds[node.feed.id]?.[filter.value]}
+                        {registry.stats.value.feeds[node.feed.id]?.[statFilter]}
                       </span>
                     )}
                     {!filter.value && registry.feedErrors.value[node.feed.id] && (

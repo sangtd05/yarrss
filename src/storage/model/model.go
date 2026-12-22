@@ -171,6 +171,8 @@ type Settings struct {
 	RefreshRate     int64   `json:"refresh_rate"`
 	Language        string  `json:"language"`
 	Layout          string  `json:"layout"`
+	ItemsKeepSize   int     `json:"items_keep_size"`
+	ItemsKeepDays   int     `json:"items_keep_days"`
 }
 
 type UpdateSettingsParams struct {
@@ -185,6 +187,8 @@ type UpdateSettingsParams struct {
 	RefreshRate     *int64   `json:"refresh_rate"`
 	Language        *string  `json:"language"`
 	Layout          *string  `json:"layout"`
+	ItemsKeepSize   *int     `json:"items_keep_size"`
+	ItemsKeepDays   *int     `json:"items_keep_days"`
 }
 
 func (s Settings) Map() map[string]any {
@@ -200,6 +204,8 @@ func (s Settings) Map() map[string]any {
 		"refresh_rate":      s.RefreshRate,
 		"language":          s.Language,
 		"layout":            s.Layout,
+		"items_keep_size":   s.ItemsKeepSize,
+		"items_keep_days":   s.ItemsKeepDays,
 	}
 }
 
@@ -216,6 +222,8 @@ func SettingsDefault() Settings {
 		RefreshRate:     0,
 		Language:        "en",
 		Layout:          "3column",
+		ItemsKeepSize:   50,
+		ItemsKeepDays:   90,
 	}
 }
 

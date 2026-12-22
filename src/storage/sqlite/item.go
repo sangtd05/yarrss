@@ -296,18 +296,11 @@ func (s *SQLiteStorage) FeedStats() []model.FeedStat {
 	return result
 }
 
-var (
-	itemsKeepSize = 50
-	itemsKeepDays = 90
-)
-
-// Delete old articles from the database to cleanup space.
-//
-// The rules:
-//   - Never delete starred entries.
-//   - Keep at least 50 latest items for each feed.
-//   - Delete entries older than 90 days relative to the latest arrived item in the same feed.
 func (s *SQLiteStorage) DeleteOldItems() {
+	settings := s.GetSettings()
+	keepSize := max(settings.ItemsKeepSize, 1)
+	keepDays := max(settings.ItemsKeepDays, 1)
+
 	result, err := s.db.Exec(`
 		delete from items
 		where id in (
@@ -325,8 +318,8 @@ func (s *SQLiteStorage) DeleteOldItems() {
 			  and last_arrived < datetime(max_la, :keep_days_limit)
 		)`,
 		sql.Named("starred_status", model.STARRED),
-		sql.Named("keep_size", itemsKeepSize),
-		sql.Named("keep_days_limit", fmt.Sprintf("-%d days", itemsKeepDays)),
+		sql.Named("keep_size", keepSize),
+		sql.Named("keep_days_limit", fmt.Sprintf("-%d days", keepDays)),
 	)
 	if err != nil {
 		log.Print(err)
