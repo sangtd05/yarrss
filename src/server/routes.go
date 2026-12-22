@@ -96,6 +96,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		"settings":      settings.Map(),
 		"authenticated": isAuthenticated,
 		"requiresAuth":  requiresAuth,
+		"version":       s.Version,
 	})
 }
 

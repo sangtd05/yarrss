@@ -207,6 +207,7 @@ func main() {
 		Build()
 
 	srv := server.NewServer(addr)
+	srv.Version = GitHash
 	srv.StaticFS = assets.StaticFS()
 	srv.Template = assets.Templates()
 
