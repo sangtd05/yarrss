@@ -5,7 +5,7 @@ import type { Settings, SettingsUpdateData } from "../api-types";
 import { debounce } from "../utils";
 import api from "../api";
 
-export type Filter = "" | "starred" | "unread" | "unread_all";
+export type Filter = "" | "starred" | "unread";
 export type Theme = "system" | "light" | "sepia" | "night" | "calino";
 export type ThemeFont = "" | "serif" | "monospace";
 export type Layout = "3column" | "2column";
@@ -14,7 +14,9 @@ export type ItemViewMode = "readable" | "full";
 export const SettingsModel = createModel(
   (initial: Partial<Settings> = {}, onError?: (err: Error, key: TranslationKey) => void) => {
     const values = {
-      filter: signal<Filter>((initial.filter as Filter) || ""),
+      filter: signal<Filter>(
+        initial.filter === "unread_all" ? "unread" : ((initial.filter as Filter) || ""),
+      ),
       feed: signal<string | null>(initial.feed ?? null),
       feed_list_width: signal<number>(initial.feed_list_width || 300),
       item_list_width: signal<number>(initial.item_list_width || 300),
@@ -28,6 +30,7 @@ export const SettingsModel = createModel(
       items_keep_size: signal<number>(initial.items_keep_size || 50),
       items_keep_days: signal<number>(initial.items_keep_days || 90),
       item_view_mode: signal<ItemViewMode>((initial.item_view_mode as ItemViewMode) || "readable"),
+      unread_hide_empty: signal<boolean>(initial.unread_hide_empty ?? false),
     } satisfies Record<keyof SettingsUpdateData, Signal<unknown>>;
 
     const save = (data: SettingsUpdateData) => {

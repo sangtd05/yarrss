@@ -53,6 +53,7 @@ export interface Settings {
   items_keep_size: number;
   items_keep_days: number;
   item_view_mode: string;
+  unread_hide_empty: boolean;
 }
 
 export interface FeedStat {
@@ -104,6 +105,7 @@ export interface FeedUpdateData {
   folder_id?: number | null;
   feed_link?: string;
   position?: number;
+  icon?: string | null;
 }
 
 export interface FolderCreateData {
@@ -154,4 +156,5 @@ export interface SettingsUpdateData {
   items_keep_size?: number;
   items_keep_days?: number;
   item_view_mode?: string;
+  unread_hide_empty?: boolean;
 }

@@ -909,16 +909,6 @@
     "zh": "保留天数",
     "ru": "Хранить дней"
   },
-  "unread_feeds": {
-    "en": "Unread in all feeds",
-    "de": "Ungelesene in allen Feeds",
-    "fr": "Non lus dans tous les flux",
-    "es": "No leídos en todas las fuentes",
-    "ja": "全フィードの未読",
-    "pt": "Não lidos em todos os feeds",
-    "zh": "所有订阅的未读",
-    "ru": "Непрочитанные во всех лентах"
-  },
   "column3_view": {
     "en": "Column 3 view",
     "de": "Spalte-3-Ansicht",
@@ -948,5 +938,85 @@
     "pt": "Largura total",
     "zh": "全宽",
     "ru": "Во всю ширину"
+  },
+  "unread_view": {
+    "en": "Unread view",
+    "de": "Ungelesen-Ansicht",
+    "fr": "Vue non lus",
+    "es": "Vista de no leídos",
+    "ja": "未読表示",
+    "pt": "Visualização de não lidos",
+    "zh": "未读视图",
+    "ru": "Вид непрочитанных"
+  },
+  "hide_empty_feeds": {
+    "en": "Hide feeds with no unread",
+    "de": "Feeds ohne ungelesene Einträge ausblenden",
+    "fr": "Masquer les flux sans non lus",
+    "es": "Ocultar fuentes sin no leídos",
+    "ja": "未読のないフィードを隠す",
+    "pt": "Ocultar feeds sem não lidos",
+    "zh": "隐藏没有未读的订阅",
+    "ru": "Скрывать ленты без непрочитанных"
+  },
+  "change_icon": {
+    "en": "Change icon",
+    "de": "Symbol ändern",
+    "fr": "Changer l’icône",
+    "es": "Cambiar icono",
+    "ja": "アイコン変更",
+    "pt": "Alterar ícone",
+    "zh": "更换图标",
+    "ru": "Изменить значок"
+  },
+  "icon_emoji": {
+    "en": "Emoji",
+    "de": "Emoji",
+    "fr": "Emoji",
+    "es": "Emoji",
+    "ja": "絵文字",
+    "pt": "Emoji",
+    "zh": "表情符号",
+    "ru": "Эмодзи"
+  },
+  "icon_upload": {
+    "en": "Upload image",
+    "de": "Bild hochladen",
+    "fr": "Téléverser une image",
+    "es": "Subir imagen",
+    "ja": "画像をアップロード",
+    "pt": "Enviar imagem",
+    "zh": "上传图片",
+    "ru": "Загрузить изображение"
+  },
+  "icon_auto": {
+    "en": "Use default",
+    "de": "Standard verwenden",
+    "fr": "Utiliser par défaut",
+    "es": "Usar predeterminado",
+    "ja": "デフォルトに戻す",
+    "pt": "Usar padrão",
+    "zh": "使用默认",
+    "ru": "По умолчанию"
+  },
+  "icon_hint": {
+    "en": "Pick an emoji or upload an image",
+    "de": "Emoji wählen oder Bild hochladen",
+    "fr": "Choisissez un emoji ou téléversez une image",
+    "es": "Elige un emoji o sube una imagen",
+    "ja": "絵文字を選ぶか画像をアップロード",
+    "pt": "Escolha um emoji ou envie uma imagem",
+    "zh": "选择表情符号或上传图片",
+    "ru": "Выберите эмодзи или загрузите изображение"
+  },
+  "save": {
+    "en": "Save",
+    "de": "Speichern",
+    "fr": "Enregistrer",
+    "es": "Guardar",
+    "ja": "保存",
+    "pt": "Salvar",
+    "zh": "保存",
+    "ru": "Сохранить"
   }
 }

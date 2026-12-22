@@ -101,8 +101,7 @@ export const ItemListModel = createModel(
         if (type === "feed") query.feed_id = guid;
         else if (type === "folder") query.folder_id = guid;
       }
-      if (settings.values.filter.value === "unread_all") query.status = "unread";
-      else if (settings.values.filter.value) query.status = settings.values.filter.value;
+      if (settings.values.filter.value) query.status = settings.values.filter.value;
       if (search.value) query.search = search.value;
       if (!settings.values.sort_newest_first.value) query.oldest_first = true;
       return query;

@@ -150,6 +150,21 @@ export default function DropdownApp({
       </div>
       <div className="c-dropdown-divider" />
       <div className="c-dropdown-header" role="heading" aria-level={2}>
+        {t("unread_view")}
+      </div>
+      <label className="d-flex align-items-center justify-content-between gap-2 px-3 py-1 cursor-pointer user-select-none">
+        <span>{t("hide_empty_feeds")}</span>
+        <input
+          type="checkbox"
+          checked={settings.values.unread_hide_empty.value}
+          onChange={e =>
+            settings.update({ unread_hide_empty: (e.target as HTMLInputElement).checked })
+          }
+          style={{ accentColor: "var(--v-active-bg)" }}
+        />
+      </label>
+      <div className="c-dropdown-divider" />
+      <div className="c-dropdown-header" role="heading" aria-level={2}>
         {t("retention")}
       </div>
       <div className="d-flex align-items-center justify-content-between gap-2 px-2 py-1">

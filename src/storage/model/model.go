@@ -177,6 +177,7 @@ type Settings struct {
 	ItemsKeepSize   int     `json:"items_keep_size"`
 	ItemsKeepDays   int     `json:"items_keep_days"`
 	ItemViewMode    string  `json:"item_view_mode"`
+	UnreadHideEmpty bool    `json:"unread_hide_empty"`
 }
 
 type UpdateSettingsParams struct {
@@ -194,6 +195,7 @@ type UpdateSettingsParams struct {
 	ItemsKeepSize   *int     `json:"items_keep_size"`
 	ItemsKeepDays   *int     `json:"items_keep_days"`
 	ItemViewMode    *string  `json:"item_view_mode"`
+	UnreadHideEmpty *bool    `json:"unread_hide_empty"`
 }
 
 func (s Settings) Map() map[string]any {
@@ -212,6 +214,7 @@ func (s Settings) Map() map[string]any {
 		"items_keep_size":   s.ItemsKeepSize,
 		"items_keep_days":   s.ItemsKeepDays,
 		"item_view_mode":    s.ItemViewMode,
+		"unread_hide_empty": s.UnreadHideEmpty,
 	}
 }
 
@@ -231,6 +234,7 @@ func SettingsDefault() Settings {
 		ItemsKeepSize:   50,
 		ItemsKeepDays:   90,
 		ItemViewMode:    "readable",
+		UnreadHideEmpty: false,
 	}
 }
 

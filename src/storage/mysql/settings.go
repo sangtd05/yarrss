@@ -50,7 +50,12 @@ func (s *MySQLStorage) GetSettings() model.Settings {
 			json.Unmarshal(val, &result.ItemsKeepDays)
 		case "item_view_mode":
 			json.Unmarshal(val, &result.ItemViewMode)
+		case "unread_hide_empty":
+			json.Unmarshal(val, &result.UnreadHideEmpty)
 		}
+	}
+	if result.Filter == "unread_all" {
+		result.Filter = "unread"
 	}
 	return result
 }
@@ -117,6 +122,9 @@ func (s *MySQLStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
 	}
 	if params.ItemViewMode != nil {
 		errs = append(errs, update("item_view_mode", *params.ItemViewMode))
+	}
+	if params.UnreadHideEmpty != nil {
+		errs = append(errs, update("unread_hide_empty", *params.UnreadHideEmpty))
 	}
 
 	for _, err := range errs {

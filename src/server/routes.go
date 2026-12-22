@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"html/template"
@@ -21,6 +22,28 @@ import (
 	"github.com/sangtd05/yarrss/src/storage/model"
 	"golang.org/x/net/html/charset"
 )
+
+func decodeIconDataURL(raw string) (model.Icon, error) {
+	comma := strings.Index(raw, ",")
+	if comma < 0 {
+		return nil, fmt.Errorf("invalid icon data")
+	}
+	header := raw[:comma]
+	if !strings.HasPrefix(header, "data:image/") || !strings.Contains(header, ";base64") {
+		return nil, fmt.Errorf("invalid icon data url")
+	}
+	data, err := base64.StdEncoding.DecodeString(raw[comma+1:])
+	if err != nil {
+		return nil, err
+	}
+	if len(data) == 0 || len(data) > 512*1024 {
+		return nil, fmt.Errorf("invalid icon size")
+	}
+	if contentType := http.DetectContentType(data); !strings.HasPrefix(contentType, "image/") {
+		return nil, fmt.Errorf("unsupported icon content type: %s", contentType)
+	}
+	return model.Icon(data), nil
+}
 
 func writeJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -292,6 +315,21 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 			if reflect.TypeOf(pos).Kind() == reflect.Float64 {
 				position := int(pos.(float64))
 				params.Position = &position
+			}
+		}
+		if iconVal, ok := body["icon"]; ok {
+			if iconVal == nil {
+				params.Icon = model.SetNullable[model.Icon](nil)
+			} else if iconStr, ok := iconVal.(string); ok {
+				icon, err := decodeIconDataURL(iconStr)
+				if err != nil {
+					writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid icon."})
+					return
+				}
+				params.Icon = model.SetNullable(&icon)
+			} else {
+				writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid icon."})
+				return
 			}
 		}
 		s.db(r).UpdateFeed(id, params)

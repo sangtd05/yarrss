@@ -1,4 +1,5 @@
 import { useComputed } from "@preact/signals";
+import { useState } from "preact/hooks";
 import type { Signal } from "@preact/signals";
 import type { RefObject } from "preact";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "preact/hooks";
@@ -15,6 +16,7 @@ import Tooltip from "./Tooltip";
 import RelativeTime from "./RelativeTime";
 import DropdownItemList from "./DropdownItemList";
 import ColumnItemView from "./ColumnItemView";
+import FeedIconPicker from "./FeedIconPicker";
 import { showToast } from "./Toast";
 import { events } from "../pubsub";
 
@@ -109,6 +111,7 @@ function RowExpandable(props: RowExpandableProps) {
 
 export default function ColumnItemList({ settings, registry, itemList }: ColumnItemListProps) {
   const { t } = useI18n();
+  const [iconFeed, setIconFeed] = useState<Feed | null>(null);
 
   const currentFeed = useComputed(() => {
     const [type, guid] = (settings.values.feed.value || "").split(":", 2);
@@ -122,8 +125,7 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
     return (
       currentFeed.value?.title ||
       currentFolder.value?.title ||
-      (settings.values.filter.value === "unread" ||
-      settings.values.filter.value === "unread_all"
+      (settings.values.filter.value === "unread"
         ? t("all_unread")
         : settings.values.filter.value === "starred"
           ? t("all_starred")
@@ -365,8 +367,7 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
           />
         </div>
 
-        {(settings.values.filter.value === "unread" ||
-          settings.values.filter.value === "unread_all") && (
+        {settings.values.filter.value === "unread" && (
           <Tooltip label={t("mark_all_read")}>
             <button
               type="button"
@@ -384,6 +385,7 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
             feed={currentFeed.value}
             folders={registry.folders.value}
             onRename={renameFeed}
+            onChangeIcon={feed => setIconFeed(feed)}
             onUpdateLink={updateFeedLink}
             onMove={moveFeed}
             onMoveToNewFolder={moveFeedToNewFolder}
@@ -448,6 +450,18 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
         <div className="px-3 py-2 border-top text-danger text-break">
           {registry.feedErrors.value[currentFeed.value.id]}
         </div>
+      )}
+      {iconFeed && (
+        <FeedIconPicker
+          feed={iconFeed}
+          onClose={() => setIconFeed(null)}
+          onSaved={(feedId, icon) => {
+            registry.feeds.value = registry.feeds.value.map(f =>
+              f.id === feedId ? { ...f, icon } : f,
+            );
+            setIconFeed(null);
+          }}
+        />
       )}
     </div>
   );

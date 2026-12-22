@@ -24,10 +24,12 @@ func TestUpdateSettings(t *testing.T) {
 	dbtest(t, func(t *testing.T, s storage.Storage) {
 
 		params := model.UpdateSettingsParams{
-			ThemeName:     new("night"),
-			FeedListWidth: new(400),
-			RefreshRate:   new(int64(15)),
-			ThemeSize:     new(1.2),
+			ThemeName:       new("night"),
+			FeedListWidth:   new(400),
+			RefreshRate:     new(int64(15)),
+			ThemeSize:       new(1.2),
+			ItemViewMode:    new("full"),
+			UnreadHideEmpty: new(true),
 		}
 
 		if ok := s.UpdateSettings(params); !ok {
@@ -47,6 +49,12 @@ func TestUpdateSettings(t *testing.T) {
 		}
 		if settings.ThemeSize != 1.2 {
 			t.Errorf("expected theme_size 1.2, got %v", settings.ThemeSize)
+		}
+		if settings.ItemViewMode != "full" {
+			t.Errorf("expected item_view_mode full, got %s", settings.ItemViewMode)
+		}
+		if !settings.UnreadHideEmpty {
+			t.Error("expected unread_hide_empty true")
 		}
 	})
 }

@@ -64,7 +64,7 @@ export default function ColumnFeedList({
 }: ColumnFeedListProps) {
   const { t } = useI18n();
   const { feed, filter } = settings.values;
-  const statFilter = filter.value === "unread_all" ? "unread" : filter.value;
+  const statFilter = filter.value;
   const showNewFeed = useSignal(false);
   const menuDropdownRef = useRef<DropdownHandle>(null);
   const refRoot = useRef<HTMLDivElement>(null);
@@ -85,25 +85,28 @@ export default function ColumnFeedList({
     settings.update({ feed_list_width: Math.min(Math.max(200, w), 700) });
   };
 
+  const hideEmptyForFilter = (f: string) =>
+    Boolean(f) && (f !== "unread" || settings.values.unread_hide_empty.value);
+
   const mustHideFolder = (folder: Folder) => {
     const f = settings.values.filter.value;
+    const statKey = f === "starred" ? "starred" : "unread";
     return Boolean(
-      f &&
-      f !== "unread_all" &&
+      hideEmptyForFilter(f) &&
       currentFolder.value?.id !== folder.id &&
       currentFeed.value?.folder_id !== folder.id &&
-      !registry.stats.value.folders[folder.id]?.[f] &&
+      !registry.stats.value.folders[folder.id]?.[statKey] &&
       registry.feedsById.value[selectedFeedId.value ?? -1]?.folder_id !== folder.id,
     );
   };
 
   const mustHideFeed = (feed: Feed) => {
     const f = settings.values.filter.value;
+    const statKey = f === "starred" ? "starred" : "unread";
     return Boolean(
-      f &&
-      f !== "unread_all" &&
+      hideEmptyForFilter(f) &&
       currentFeed.value?.id !== feed.id &&
-      !registry.stats.value.feeds[feed.id]?.[f] &&
+      !registry.stats.value.feeds[feed.id]?.[statKey] &&
       selectedFeedId.value !== feed.id,
     );
   };
@@ -134,7 +137,7 @@ export default function ColumnFeedList({
   });
 
   const allTitle =
-    filter.value === "unread" || filter.value === "unread_all"
+    filter.value === "unread"
       ? t("all_unread")
       : filter.value === "starred"
         ? t("all_starred")
@@ -501,16 +504,6 @@ export default function ColumnFeedList({
               <Icon name="circle-full" />
             </button>
           </Tooltip>
-          <Tooltip label={t("unread_feeds")}>
-            <button
-              type="button"
-              className="c-button-pill"
-              aria-label={t("unread_feeds")}
-              aria-pressed={settings.values.filter.value === "unread_all"}
-              onClick={() => settings.update({ filter: "unread_all" })}>
-              <Icon name="inbox" />
-            </button>
-          </Tooltip>
           <Tooltip label={t("starred")}>
             <button
               type="button"
@@ -574,7 +567,7 @@ export default function ColumnFeedList({
               {statFilter && (
                 <StatCount
                   count={registry.stats.value.total[statFilter]}
-                  hideZero={filter.value === "unread_all"}
+                  hideZero={filter.value === "unread"}
                 />
               )}
             </div>
@@ -610,7 +603,7 @@ export default function ColumnFeedList({
                       {statFilter && (
                         <StatCount
                           count={registry.stats.value.folders[node.folder.id]?.[statFilter]}
-                          hideZero={filter.value === "unread_all"}
+                          hideZero={filter.value === "unread"}
                         />
                       )}
                     </div>
@@ -650,7 +643,7 @@ export default function ColumnFeedList({
                                 {statFilter && (
                                   <StatCount
                                     count={registry.stats.value.feeds[feedNode.feed.id]?.[statFilter]}
-                                    hideZero={filter.value === "unread_all"}
+                                    hideZero={filter.value === "unread"}
                                   />
                                 )}
                                 {!filter.value && registry.feedErrors.value[feedNode.feed.id] && (
@@ -699,7 +692,7 @@ export default function ColumnFeedList({
                     {statFilter && (
                       <StatCount
                         count={registry.stats.value.feeds[node.feed.id]?.[statFilter]}
-                        hideZero={filter.value === "unread_all"}
+                        hideZero={filter.value === "unread"}
                       />
                     )}
                     {!filter.value && registry.feedErrors.value[node.feed.id] && (

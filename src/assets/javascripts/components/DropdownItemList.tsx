@@ -8,6 +8,7 @@ interface DropdownItemListFeedProps {
   feed: Feed;
   folders: Folder[];
   onRename: (feed: Feed) => void;
+  onChangeIcon: (feed: Feed) => void;
   onUpdateLink: (feed: Feed) => void;
   onMove: (feed: Feed, folderId: number | null) => void;
   onMoveToNewFolder: (feed: Feed) => void;
@@ -76,6 +77,15 @@ export default function DropdownItemList(props: DropdownItemListProps) {
         <Icon className="me-1" name="edit" />
         {t("rename")}
       </button>
+      {props.type === "feed" && (
+        <button
+          type="button"
+          className="c-dropdown-item w-100 text-start d-flex gap-1"
+          onClick={() => props.onChangeIcon(props.feed)}>
+          <Icon className="me-1" name="image" />
+          {t("change_icon")}
+        </button>
+      )}
       {props.type === "feed" && (
         <>
           {props.feed.feed_link && (

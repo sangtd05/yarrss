@@ -13,7 +13,6 @@ export interface KeyActions {
   showShortcuts: () => void;
   showAll: () => void;
   showUnread: () => void;
-  showUnreadAll: () => void;
   showStarred: () => void;
   scrollForward: () => void;
   scrollBackward: () => void;
@@ -41,7 +40,6 @@ export function setupKeybindings(actionsRef: { current: KeyActions }) {
     showShortcuts: () => actionsRef.current.showShortcuts(),
     showAll: () => actionsRef.current.showAll(),
     showUnread: () => actionsRef.current.showUnread(),
-    showUnreadAll: () => actionsRef.current.showUnreadAll(),
     showStarred: () => actionsRef.current.showStarred(),
   };
 
@@ -63,7 +61,6 @@ export function setupKeybindings(actionsRef: { current: KeyActions }) {
     "1": shortcutFunctions.showUnread,
     "2": shortcutFunctions.showStarred,
     "3": shortcutFunctions.showAll,
-    "4": shortcutFunctions.showUnreadAll,
   };
 
   const codebindings: Record<string, () => void> = {
@@ -81,7 +78,6 @@ export function setupKeybindings(actionsRef: { current: KeyActions }) {
     Digit1: shortcutFunctions.showUnread,
     Digit2: shortcutFunctions.showStarred,
     Digit3: shortcutFunctions.showAll,
-    Digit4: shortcutFunctions.showUnreadAll,
   };
 
   function isTextBox(element: Element) {
