@@ -67,10 +67,10 @@ func (w *Worker) SetRefreshRate(minute int64) {
 	}
 
 	w.stopper = make(chan bool)
-	w.refresh = time.NewTicker(time.Minute)
+	w.refresh = time.NewTicker(time.Minute * time.Duration(minute))
 
 	go func(fire <-chan time.Time, stop <-chan bool, m int64) {
-		log.Printf("auto-refresh min %dm max 24h: starting", m)
+		log.Printf("auto-refresh min %dm max 24h (check every %dm): starting", m, m)
 		for {
 			select {
 			case <-fire:
