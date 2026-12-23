@@ -67,6 +67,8 @@ func Logout(rw http.ResponseWriter, basepath string) {
 		Value:    "",
 		MaxAge:   -1,
 		Path:     basepath,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
 		HttpOnly: true,
 	})
 }

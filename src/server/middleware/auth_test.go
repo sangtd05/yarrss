@@ -154,3 +154,19 @@ func TestLocalAuthRefreshesCookie(t *testing.T) {
 		})
 	}
 }
+
+func TestLogout(t *testing.T) {
+	rec := httptest.NewRecorder()
+	Logout(rec, "/base")
+	cookies := rec.Result().Cookies()
+	if len(cookies) != 1 {
+		t.Fatalf("expected 1 cookie, got %d", len(cookies))
+	}
+	c := cookies[0]
+	if c.Name != authCookieName || c.MaxAge != -1 || c.Path != "/base" {
+		t.Errorf("unexpected logout cookie: %+v", c)
+	}
+	if !c.Secure || !c.HttpOnly || c.SameSite != http.SameSiteLaxMode {
+		t.Errorf("logout cookie flags: Secure=%v HttpOnly=%v SameSite=%v", c.Secure, c.HttpOnly, c.SameSite)
+	}
+}
