@@ -395,3 +395,14 @@ func TestFeedRefreshPlan(t *testing.T) {
 		t.Errorf("expected 24h interval for 1 weekly item, got %d", body.Feeds[0].IntervalSeconds)
 	}
 }
+
+func TestPageCrawlRejectsInternalURL(t *testing.T) {
+	log.SetOutput(io.Discard)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+
+	server := testServer()
+	recorder := crawlPage(t, server, "http://127.0.0.1:7000/secret", "")
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d", recorder.Code)
+	}
+}

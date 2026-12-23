@@ -1,7 +1,7 @@
 package server
 
 import (
-	"crypto/md5"
+	"crypto/sha256"
 	"fmt"
 	"net/http"
 
@@ -47,6 +47,6 @@ func (a *localAuth) Logout(rw http.ResponseWriter) {
 }
 
 func (a *localAuth) FeverAPIKey(r *http.Request) string {
-	md5HashValue := md5.Sum(fmt.Appendf(nil, "%s:%s", a.Username, a.Password))
-	return fmt.Sprintf("%x", md5HashValue[:])
+	hash := sha256.Sum256(fmt.Appendf(nil, "%s:%s", a.Username, a.Password))
+	return fmt.Sprintf("%x", hash[:])
 }

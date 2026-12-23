@@ -563,10 +563,13 @@ func (s *Server) handlePageCrawl(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	if isInternalFromURL(url) {
-		log.Printf("attempt to access internal IP %s from %s", url, r.RemoteAddr)
+	parsedURL, err := validateFetchURL(url)
+	if err != nil {
+		log.Printf("rejected crawl URL %s from %s: %s", url, r.RemoteAddr, err)
+		http.Error(w, "", http.StatusBadRequest)
 		return
 	}
+	url = parsedURL.String()
 
 	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, url, nil)
 	if err != nil {

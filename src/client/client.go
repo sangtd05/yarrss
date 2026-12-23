@@ -10,6 +10,7 @@ import (
 
 type Transport struct {
 	Proxy               func(*http.Request) (*url.URL, error)
+	SafeDial            bool
 	DisableKeepAlives   bool
 	ForceAttemptHTTP2   bool
 	MaxIdleConns        int
@@ -68,6 +69,11 @@ func (b *ClientBuilder) Transport(transport Transport) *ClientBuilder {
 	return b
 }
 
+func (b *ClientBuilder) SafeDial() *ClientBuilder {
+	b.transport.SafeDial = true
+	return b
+}
+
 func (b *ClientBuilder) Timeout(timeout Timeout) *ClientBuilder {
 	b.timeout = timeout
 	return b
@@ -83,9 +89,13 @@ func (b *ClientBuilder) Middleware(middleware ...Middleware) *ClientBuilder {
 }
 
 func (b *ClientBuilder) Build() *http.Client {
+	dialer := &net.Dialer{Timeout: b.timeout.Dial}
+	if b.transport.SafeDial {
+		dialer.Control = safeDialControl
+	}
 	transport := &http.Transport{
 		Proxy:               b.transport.Proxy,
-		DialContext:         (&net.Dialer{Timeout: b.timeout.Dial}).DialContext,
+		DialContext:         dialer.DialContext,
 		DisableKeepAlives:   b.transport.DisableKeepAlives,
 		ForceAttemptHTTP2:   b.transport.ForceAttemptHTTP2,
 		MaxIdleConns:        b.transport.MaxIdleConns,

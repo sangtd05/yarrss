@@ -2,52 +2,43 @@ package server
 
 import (
 	"fmt"
-	"net"
 	"net/http"
 	"net/url"
-	"strings"
 
 	"github.com/sangtd05/yarrss/src/client"
 )
 
 func newCrawlClient() *http.Client {
-	httpClient := client.NewBuilder().Build()
+	httpClient := client.NewBuilder().SafeDial().Build()
 	httpClient.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 10 {
 			return fmt.Errorf("stopped after 10 redirects")
 		}
-		if isInternalFromURL(req.URL.String()) {
-			return fmt.Errorf("redirect to internal address %s", req.URL.Host)
+		if _, err := validateFetchURL(req.URL.String()); err != nil {
+			return err
 		}
 		return nil
 	}
 	return httpClient
 }
 
-func isInternalFromURL(urlStr string) bool {
-	parsedURL, err := url.Parse(urlStr)
+func validateFetchURL(raw string) (*url.URL, error) {
+	parsed, err := url.Parse(raw)
 	if err != nil {
-		return false
+		return nil, err
 	}
-
-	host := parsedURL.Host
-
-	// Handle "host:port" format
-	if strings.Contains(host, ":") {
-		host, _, err = net.SplitHostPort(host)
-		if err != nil {
-			return false
-		}
+	if parsed.Scheme != "http" && parsed.Scheme != "https" {
+		return nil, fmt.Errorf("unsupported scheme %q", parsed.Scheme)
 	}
-
-	if host == "localhost" {
-		return true
+	if parsed.Hostname() == "" {
+		return nil, fmt.Errorf("missing host")
 	}
-
-	ip := net.ParseIP(host)
-	if ip == nil {
-		return false
+	if client.IsInternalURL(raw) {
+		return nil, fmt.Errorf("internal address %q is not allowed", parsed.Hostname())
 	}
+	return parsed, nil
+}
 
-	return ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsUnspecified()
+func isInternalFromURL(urlStr string) bool {
+	return client.IsInternalURL(urlStr)
 }

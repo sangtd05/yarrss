@@ -2,6 +2,7 @@ package client
 
 import (
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -147,5 +148,65 @@ func TestBuildReturnsIndependentClients(t *testing.T) {
 	}
 	if first.Transport == second.Transport {
 		t.Error("Build shared a Transport; want independent transports")
+	}
+}
+
+func TestSafeDialBlocksInternalAddress(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	client := NewBuilder().SafeDial().Build()
+	if res, err := client.Get(server.URL); err == nil {
+		res.Body.Close()
+		t.Fatal("expected request to localhost to be rejected by safe dial")
+	}
+}
+
+func TestIsInternalIP(t *testing.T) {
+	tests := []struct {
+		ip   string
+		want bool
+	}{
+		{"127.0.0.1", true},
+		{"10.0.0.1", true},
+		{"172.16.0.1", true},
+		{"192.168.1.1", true},
+		{"169.254.1.1", true},
+		{"100.64.0.1", true},
+		{"0.1.2.3", true},
+		{"::1", true},
+		{"fc00::1", true},
+		{"fe80::1", true},
+		{"8.8.8.8", false},
+		{"1.1.1.1", false},
+		{"2606:4700:4700::1111", false},
+	}
+	for _, tt := range tests {
+		if got := IsInternalIP(net.ParseIP(tt.ip)); got != tt.want {
+			t.Errorf("IsInternalIP(%s) = %v; want %v", tt.ip, got, tt.want)
+		}
+	}
+}
+
+func TestIsInternalURL(t *testing.T) {
+	tests := []struct {
+		url  string
+		want bool
+	}{
+		{"http://localhost", true},
+		{"http://foo.localhost/test", true},
+		{"http://127.0.0.1:7000/secret", true},
+		{"http://[::1]/", true},
+		{"http://192.168.1.1:8080", true},
+		{"https://example.com/feed", false},
+		{"http://8.8.8.8", false},
+		{"invalid-url", false},
+	}
+	for _, tt := range tests {
+		if got := IsInternalURL(tt.url); got != tt.want {
+			t.Errorf("IsInternalURL(%q) = %v; want %v", tt.url, got, tt.want)
+		}
 	}
 }
