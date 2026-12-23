@@ -13,7 +13,7 @@ jobs:
       with:
         go-version-file: 'go.mod'
     - name: Setup Node
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v7
     - name: Install dependencies
       run: npm ci
     - name: Build arm64 gui
@@ -52,7 +52,7 @@ jobs:
       with:
         go-version-file: 'go.mod'
     - name: Setup Node
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v7
     - name: Install dependencies
       run: npm ci
     - name: Build amd64 gui
@@ -80,7 +80,7 @@ jobs:
       with:
         go-version-file: 'go.mod'
     - name: Setup Node
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v7
     - name: Install dependencies
       run: npm ci
     - name: Setup Zig
