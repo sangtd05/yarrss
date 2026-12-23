@@ -41,7 +41,7 @@ jobs:
             type=raw,value=bleeding,enable=${{ github.ref_name == 'master' }}
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./etc/dockerfile
