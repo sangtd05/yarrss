@@ -7,7 +7,7 @@ filippo.io/edwards25519/field
 fyne.io/systray
 fyne.io/systray/internal/generated/menu
 fyne.io/systray/internal/generated/notifier
-# github.com/evanw/esbuild v0.28.1
+# github.com/evanw/esbuild v0.28.2
 ## explicit; go 1.13
 github.com/evanw/esbuild/internal/api_helpers
 github.com/evanw/esbuild/internal/ast
