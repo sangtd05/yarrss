@@ -76,8 +76,8 @@ github.com/lib/pq/internal/proto
 github.com/lib/pq/oid
 github.com/lib/pq/pqerror
 github.com/lib/pq/scram
-# github.com/mattn/go-sqlite3 v1.14.24
-## explicit; go 1.19
+# github.com/mattn/go-sqlite3 v1.14.55
+## explicit; go 1.21
 github.com/mattn/go-sqlite3
 # golang.org/x/net v0.56.0
 ## explicit; go 1.25.0
