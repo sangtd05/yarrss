@@ -302,3 +302,14 @@ func TestFeverMultipartForm(t *testing.T) {
 		t.Fatalf("expected status %v, got %v", model.READ, *f.storage.itemStatus)
 	}
 }
+
+func TestFeverAPIKey(t *testing.T) {
+	auth := NewLocalAuthProvider("u", "p", "")
+	key := auth.FeverAPIKey(nil)
+	if len(key) != 64 {
+		t.Fatalf("FeverAPIKey length = %d; want 64", len(key))
+	}
+	if key != auth.FeverAPIKey(nil) {
+		t.Fatal("FeverAPIKey is not deterministic")
+	}
+}

@@ -1,8 +1,9 @@
 package server
 
 import (
+	"crypto/pbkdf2"
 	"crypto/sha256"
-	"fmt"
+	"encoding/hex"
 	"net/http"
 
 	"github.com/sangtd05/yarrss/src/server/middleware"
@@ -20,10 +21,16 @@ type localAuth struct {
 	Username string
 	Password string
 	BasePath string
+	feverKey string
 }
 
 func NewLocalAuthProvider(username, password, basepath string) AuthProvider {
-	return &localAuth{Username: username, Password: password, BasePath: basepath}
+	auth := &localAuth{Username: username, Password: password, BasePath: basepath}
+	key, err := pbkdf2.Key(sha256.New, username+":"+password, []byte(username), 210000, 32)
+	if err == nil {
+		auth.feverKey = hex.EncodeToString(key)
+	}
+	return auth
 }
 
 func (a *localAuth) Middleware(next http.Handler) http.HandlerFunc {
@@ -47,6 +54,5 @@ func (a *localAuth) Logout(rw http.ResponseWriter) {
 }
 
 func (a *localAuth) FeverAPIKey(r *http.Request) string {
-	hash := sha256.Sum256(fmt.Appendf(nil, "%s:%s", a.Username, a.Password))
-	return fmt.Sprintf("%x", hash[:])
+	return a.feverKey
 }
